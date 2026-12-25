@@ -1,0 +1,23 @@
+# Moves the live run to its own subnet, so it runs next to a dev stack, the leak suite and the
+# container suite (compose.yaml fixes 10.199.0.0/29, tests/container/net.yaml uses 10.199.77.0/29,
+# and Docker refuses two networks with the same subnet). Arti listens on the address in
+# `docker/arti/arti.toml`, so the new address is passed with `-o`, and `net` dials the new address.
+# `mcp` has no network. Nothing else changes.
+services:
+  arti:
+    command: ["-o", "proxy.socks_listen=\"10.199.78.2:9150\""]
+    networks:
+      tor-int:
+        ipv4_address: 10.199.78.2
+  net:
+    environment:
+      ONION_SOCKS_ADDR: "10.199.78.2:9150"
+    networks:
+      tor-int:
+        ipv4_address: 10.199.78.3
+
+networks:
+  tor-int:
+    ipam:
+      config: !override
+        - subnet: 10.199.78.0/29

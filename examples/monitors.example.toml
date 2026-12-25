@@ -1,0 +1,58 @@
+# Monitors template. Copy to monitors.toml in your config folder.
+# The `watch` container runs these on a schedule with no model in the loop.
+# Monitors are off unless this file exists and the engagement is active.
+#
+# The parser is crates/core/src/monitors_file.rs, and a test reads this file.
+# Design: plans/ONION_RESEARCHER_PLAN.md section 12. Rules: docs/reference/monitors.md.
+#
+# All values below are placeholders. The two addresses are generated and do not belong
+# to any service. Put your own sources in. Each must also be allowed in policy.toml.
+
+# Optional. Limits for the watcher as a whole.
+[watch]
+# Most requests one engagement makes in any rolling 24 hours. One run costs one request
+# per source. 1 to 10000.
+daily_request_budget = 500
+# No two runs on one source host start closer than this, also across monitors. At least 60.
+min_host_gap_seconds = 1800
+# Default false. true adds the words of every page a run reads to a sealed local index in the
+# state volume (plan 10.4). onion_search reads it. See docs/reference/monitors.md, "The local index".
+local_index = false
+
+[[monitor]]
+id = "mon-leak-sites"
+# The engagement id from engagement.toml. Use lower case letters, digits, "-" and "_".
+engagement = "eng-2027-001"
+mode = "leak_site_watch"
+# A subject of engagement.toml: its `id` label, or its opaque id (`onion-researcher-mcp subjects` prints it).
+subject = "org-main"
+# Base interval, 15 to 43200 minutes. The scheduler adds jitter and never bursts to catch up.
+interval_minutes = 360
+# 10 to 50. Default 20. There is no way to turn jitter off: fixed times are a fingerprint.
+jitter_percent = 20
+# The watcher fetches only these addresses. It never adds hosts on its own and never
+# follows a link. One page per source.
+[[monitor.source]]
+address = "s7kbatmjyybd465x6qyg3kpfejpjxvyukcgmsbkcp257om3qvtu3jdid.onion"
+# Default "/". A plain path, no query.
+path = "/listings"
+# line_list, list_of_links or table_rows. See docs/reference/monitors.md.
+parser = "table_rows"
+
+[[monitor.source]]
+address = "rpdqiqd5xh2te3vl44sgbhgzcvji5syhioalz6jvokxouj3dudohiqqd.onion"
+parser = "list_of_links"
+# A page with no items after a page with items is a broken parse, unless you say it may be empty.
+may_be_empty = false
+
+[[monitor]]
+id = "mon-supplier"
+engagement = "eng-2027-001"
+mode = "supplier_watch"
+subject = "supplier-1"
+interval_minutes = 720
+
+[[monitor.source]]
+address = "s7kbatmjyybd465x6qyg3kpfejpjxvyukcgmsbkcp257om3qvtu3jdid.onion"
+path = "/listings"
+parser = "line_list"

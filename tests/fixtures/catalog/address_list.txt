@@ -1,0 +1,13 @@
+# Synthetic address list (test fixture)
+3x6chcyuwq3lqs6cbc46ilulmsr5vb4c2olqp4dzozrjvk6peb2zt6ad.onion
+http://fdog3efp75sbekgmjecnk4y2c2l46yjet7oofe7gzylgw2mdzphqhxqd.onion/
+https://mydl5j6c6alnkpqeel2dbjzy2dmauxqrqkivdhp4hkerdd63utfgx7id.onion/some/path?q=1
+
+3X6CHCYUWQ3LQS6CBC46ILULMSR5VB4C2OLQP4DZOZRJVK6PEB2ZT6AD.ONION
+www.hewa53gv5juzvu5t7hjjtpst6au5cmmli36reu4ogwx3fu7hq7cbreqd.onion
+abcdefghijklmnop.onion
+http://o47rree2thvwoy73x7i4mbve2xp2uzdci5iq6vgqqllqiaimikamxjid.onion@evil.example/
+https://www.example.com/
+gzf5wt6txmp5p4pxlsqaodk65fxoev7uklmwpm6xqyxks5s2nksbm7id.onion
+je6a7nxxoeymbigjq7plfb62y7lenpsc6vaxdqnh4qx7phxwpps5vuid.onion:99999
+njdo4vhsrd56fcteeemngpaoxvhg4oezr2v4op2q6r6rglvs4vwnnhqd.onion:8080

@@ -1,0 +1,16 @@
+# Compose override: adds a `probe` container on the internal network only.
+# Used by tests/leak/run.sh, together with net.yaml (the subnet). Same hardening as every other service, or
+# scripts/check-compose.py rejects the merged file.
+services:
+  probe:
+    image: alpine@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    user: "65532:65532"
+    mem_limit: 64m
+    pids_limit: 64
+    ulimits: {core: 0}
+    networks:
+      tor-int:
+        ipv4_address: 10.199.81.4

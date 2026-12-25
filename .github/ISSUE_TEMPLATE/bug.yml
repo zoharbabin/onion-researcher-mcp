@@ -1,0 +1,20 @@
+name: Bug
+description: Something does not work as documented. Not for security problems.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: "**Security problem? Do not file it here.** Follow [SECURITY.md](../blob/main/SECURITY.md). Never paste onion addresses, watch terms, config files or page text."
+  - type: textarea
+    attributes:
+      label: What happened
+      description: What you did, what you expected, what you got. Status and reason codes help.
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: Version or commit
+  - type: input
+    attributes:
+      label: Host and Docker
+      description: For example Linux, Docker Engine; or macOS, Rancher Desktop

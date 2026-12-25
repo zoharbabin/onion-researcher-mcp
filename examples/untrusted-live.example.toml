@@ -1,0 +1,33 @@
+# Real untrusted sources for the live suite (tests/live, scenario `untrusted`, and `w9` of
+# tests/live/watch_live.py). Copy to config/untrusted-live.toml. That folder is gitignored.
+#
+# YOU choose the sources. The repo never holds one, and no tool of this repo fetches one on its
+# own. The two addresses below are generated placeholders with a valid checksum. No service has
+# them. A run refuses (exit 2, a fixed code, no host in the message) when this file is missing or
+# bad, or when a host is not allowed by the policy file below.
+#
+# What a run records: a keyed hash of the host (the one the server writes to its audit lines),
+# a status code, byte counts, timings and pass or fail. No address, URL, title or page text.
+#
+# Parser: tests/live/o10_checks.py (`load_untrusted`). Unknown keys are an error. Up to 5 sources.
+
+# The policy the run uses. Default: config/untrusted-live-policy.toml. It must be `strict`, and
+# list every source host below with port 80. The run copies it unchanged. Example content:
+#
+#   mode = "strict"
+#   [[allow]]
+#   host = "2zbz65y57rlpgoqpgnhy46lczt3x5ww2pi46duxs6hao7bpo2hfyzdqd.onion"
+#   ports = [80]
+#
+policy_file = "config/untrusted-live-policy.toml"
+
+[[source]]
+host = "2zbz65y57rlpgoqpgnhy46lczt3x5ww2pi46duxs6hao7bpo2hfyzdqd.onion"
+path = "/"
+# Optional. A word or name that you know is on this page. With it, the run hunts for it and checks
+# that the source is graded as untrusted (D, E or F) and never counted as an independent
+# confirmation. Without it that check is `blocked`. The word is never recorded.
+known_term = "Example Brand"
+
+[[source]]
+host = "zn4yrrfbrih634q3ssox2lhhanw37mmmaup5go7qj6xpsqkos22ispid.onion"

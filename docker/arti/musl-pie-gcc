@@ -1,0 +1,18 @@
+#!/bin/sh
+# Linker driver that makes a static-pie executable on a musl target.
+#
+# Why: rustc calls the linker with `-static -no-pie` on aarch64-unknown-linux-musl, which gives
+# a non-PIE executable (no ASLR for its own code and data). A plain `-static-pie` argument on the
+# host gcc makes a binary with glibc start files that crashes at start. This wrapper drops those
+# two flags and adds `-static-pie`, and the musl specs file (written by the Dockerfile) picks
+# the musl start file `rcrt1.o` and gives gcc's static-pie link flags back.
+# Known limit: an argument of the form @file (a response file) is passed through as is, so a
+# `-static` inside it is not removed. rustc writes one only when the command line is too long.
+# The build then fails at the INTERP/DYN checks of the Dockerfile, not silently.
+set -eu
+n=$#
+while [ "$n" -gt 0 ]; do
+  a=$1; shift; n=$((n - 1))
+  case "$a" in -static|-no-pie) ;; *) set -- "$@" "$a" ;; esac
+done
+exec gcc "$@" -static-pie -specs /usr/local/lib/musl-pie.specs

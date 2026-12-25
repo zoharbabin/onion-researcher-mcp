@@ -1,0 +1,153 @@
+name: verify-release
+
+# Checks a published release from the outside: the signatures, the SBOM and
+# provenance, both architectures, and that each image starts under its seccomp
+# profile on amd64. Uses no Tor traffic. Run by hand after every release.
+#
+# A signature passes only when release.yml of this repository made it for the tag under check.
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag, for example v0.17.0"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  packages: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    env:
+      TAG: ${{ inputs.tag }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Tag and the signer it must have
+        run: |
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+([.-][0-9A-Za-z.-]+)?$ ]] || { echo "not a release tag: $TAG" >&2; exit 1; }
+          echo "IDENTITY=https://github.com/${GITHUB_REPOSITORY}/.github/workflows/release.yml@refs/tags/${TAG}" >> "$GITHUB_ENV"
+      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Download the release assets
+        run: |
+          mkdir rel && cd rel
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --dir .
+          ls -l
+      # Before anything reads it: the digests below come from this file.
+      - name: Compose file signature and hash
+        run: |
+          cd rel
+          cosign verify-blob compose.release.yaml --bundle compose.release.yaml.sigstore.json \
+            --certificate-identity "$IDENTITY" \
+            --certificate-oidc-issuer https://token.actions.githubusercontent.com
+          sum=$(sha256sum compose.release.yaml | cut -d' ' -f1)
+          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json body --jq .body | grep -q "$sum" \
+            || { echo "compose.release.yaml hash is not in the release notes" >&2; exit 1; }
+      - name: Read the digests from the release compose file
+        run: |
+          cd rel
+          # `watch` and `net` run the mcp image, so the mcp image line can appear three times. It must be one image.
+          mcp=$(sed -n 's|.*image: \(ghcr.io/[^ ]*onion-researcher-mcp@sha256:[0-9a-f]\{64\}\)$|\1|p' compose.release.yaml | sort -u)
+          arti=$(sed -n 's|.*image: \(ghcr.io/[^ ]*onion-researcher-arti@sha256:[0-9a-f]\{64\}\)$|\1|p' compose.release.yaml | sort -u)
+          test -n "$mcp" && test -n "$arti"
+          test "$(printf '%s\n' "$mcp" | wc -l)" = 1 && test "$(printf '%s\n' "$arti" | wc -l)" = 1
+          echo "MCP=$mcp" >> "$GITHUB_ENV"
+          echo "ARTI=$arti" >> "$GITHUB_ENV"
+      - name: Image signatures
+        run: |
+          for img in "$MCP" "$ARTI"; do
+            cosign verify "$img" \
+              --certificate-identity "$IDENTITY" \
+              --certificate-oidc-issuer https://token.actions.githubusercontent.com
+          done
+      - name: Profile signatures and hashes
+        run: |
+          cd rel
+          files="seccomp-mcp.json seccomp-arti.json seccomp-watch.json seccomp-net.json setup.sh fetch-denylist.sh policy.example.toml"
+          for f in $files; do
+            cosign verify-blob "$f" --bundle "$f.sigstore.json" \
+              --certificate-identity "$IDENTITY" \
+              --certificate-oidc-issuer https://token.actions.githubusercontent.com
+            sum=$(sha256sum "$f" | cut -d' ' -f1)
+            gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json body --jq .body | grep -q "$sum" \
+              || { echo "$f hash is not in the release notes" >&2; exit 1; }
+          done
+      - name: Both architectures, SBOM and provenance
+        run: |
+          for img in "$MCP" "$ARTI"; do
+            raw=$(docker buildx imagetools inspect "$img" --raw)
+            printf '%s' "$raw" | python3 -I -c '
+          import json, sys
+          m = json.load(sys.stdin)["manifests"]
+          plat = {(x["platform"]["os"], x["platform"]["architecture"]) for x in m if x.get("platform", {}).get("architecture") != "unknown"}
+          att = [x for x in m if x.get("annotations", {}).get("vnd.docker.reference.type") == "attestation-manifest"]
+          need = {("linux", "amd64"), ("linux", "arm64")}
+          assert need <= plat, f"platforms: {plat}"
+          assert len(att) >= 2, f"attestation manifests: {len(att)}"
+          print("platforms", sorted(plat), "attestations", len(att))
+          '
+            docker buildx imagetools inspect "$img" --format '{{json .SBOM}}' | python3 -I -c 'import json,sys; d=json.load(sys.stdin); assert d, "no SBOM"; print("sbom ok")'
+            # The SBOM must list the crates in the binary, on both architectures.
+            crate=rustls
+            [ "$img" = "$ARTI" ] && crate=tor-proto
+            docker buildx imagetools inspect "$img" --format '{{json .SBOM}}' | python3 -I -c '
+          import json, sys
+          d = json.load(sys.stdin)
+          assert {"linux/amd64", "linux/arm64"} <= set(d), sorted(d)
+          for plat, v in d.items():
+              refs = [r["referenceLocator"] for p in v["SPDX"]["packages"] for r in p.get("externalRefs", [])]
+              crates = {r.split("/", 1)[1].split("@")[0] for r in refs if r.startswith("pkg:cargo/")}
+              assert sys.argv[1] in crates, f"{plat}: the SBOM does not list the crate {sys.argv[1]} ({len(crates)} crates)"
+              print("sbom lists", len(crates), "crates for", plat)
+          ' "$crate"
+            docker buildx imagetools inspect "$img" --format '{{json .Provenance}}' | python3 -I -c 'import json,sys; d=json.load(sys.stdin); assert d, "no provenance"; print("provenance ok")'
+          done
+      - name: Start both images under their profiles (amd64)
+        run: |
+          cd rel
+          run() { # image profile args...
+            img=$1; prof=$2; shift 2
+            docker run --rm --read-only --cap-drop ALL --user 65532:65532 \
+              --security-opt no-new-privileges:true --security-opt "seccomp=$prof" \
+              --network none --ulimit core=0 "$img" "$@"
+          }
+          run "$MCP" seccomp-mcp.json --version
+          # The watch service is the same image under its own profile.
+          run "$MCP" seccomp-watch.json --version
+          # The net service is the same image under its own profile. `--version` starts the binary
+          # and exits, so this shows that the image starts under the profile. It does not run `net-serve`.
+          run "$MCP" seccomp-net.json --version
+          # Arti with bootstrap deferred: it starts, listens and loads its state
+          # directory under the profile, and opens no Tor connection.
+          docker run -d --name arti-check --read-only --cap-drop ALL --user 65532:65532 \
+            --security-opt no-new-privileges:true --security-opt "seccomp=seccomp-arti.json" \
+            --network none --ulimit core=0 \
+            --tmpfs /tmp:size=64m,noexec,nosuid,nodev --tmpfs /var/lib/arti:size=64m,uid=65532,gid=65532 \
+            "$ARTI" -o application.defer_bootstrap=true -o 'proxy.socks_listen="127.0.0.1:9150"'
+          for _ in $(seq 1 20); do
+            docker logs arti-check 2>&1 | grep -q "Bootstrapping deferred" && break
+            sleep 1
+          done
+          docker logs arti-check 2>&1 | tail -5
+          docker logs arti-check 2>&1 | grep -q "Bootstrapping deferred" || { echo "arti did not start under its profile" >&2; exit 1; }
+          test "$(docker inspect -f '{{.State.Running}}' arti-check)" = true || { echo "arti exited" >&2; exit 1; }
+          docker rm -f arti-check
+      - name: The server refuses to serve outside the compose network
+        run: |
+          cd rel
+          # No Arti here: the self-check must fail closed with exit 77.
+          set +e
+          printf '' | docker run --rm -i --read-only --cap-drop ALL --user 65532:65532 \
+            --security-opt no-new-privileges:true --security-opt "seccomp=seccomp-mcp.json" \
+            --network none --ulimit core=0 -e ONION_SOCKS_ADDR=10.199.0.2:9150 "$MCP" mcp
+          code=$?
+          set -e
+          test "$code" = 77 || { echo "expected exit 77, got $code" >&2; exit 1; }

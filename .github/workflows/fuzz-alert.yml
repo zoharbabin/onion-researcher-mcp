@@ -1,0 +1,35 @@
+name: fuzz-alert
+
+# GitHub mails a failed scheduled run only to the workflow author. This opens an issue for it.
+# A file of its own, so the fuzz run itself never has a write permission. The issue text is fixed:
+# nothing from the run goes into it, because it is public on a public repository.
+on:
+  workflow_run:
+    workflows: [fuzz]
+    types: [completed]
+
+permissions: {}
+
+jobs:
+  issue:
+    if: >-
+      github.event.workflow_run.event == 'schedule' &&
+      contains(fromJSON('["failure", "timed_out"]'), github.event.workflow_run.conclusion)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    steps:
+      - name: Open an issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TITLE: Scheduled fuzz run failed
+        run: |
+          # One open issue is enough.
+          open=$(gh issue list --state open --limit 500 --json title --jq '.[].title')
+          if printf '%s\n' "$open" | grep -Fqx "$TITLE"; then
+            exit 0
+          fi
+          gh issue create --title "$TITLE" \
+            --body 'See the latest scheduled run of the fuzz workflow, and "A target found something" in tests/README.md.'

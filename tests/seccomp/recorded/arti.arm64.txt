@@ -1,0 +1,72 @@
+accept4
+bind
+brk
+clone
+close
+connect
+epoll_create1
+epoll_ctl
+epoll_pwait
+eventfd2
+execve
+faccessat
+faccessat2
+fcntl
+flock
+fsync
+futex
+getdents64
+geteuid
+getgroups
+getpid
+getrandom
+getresgid
+getresuid
+getsockname
+getsockopt
+gettid
+getuid
+ioctl
+listen
+lseek
+madvise
+mkdirat
+mmap
+mprotect
+mremap
+munmap
+newfstatat
+openat
+ppoll
+prctl
+pread64
+prlimit64
+pwrite64
+read
+readlinkat
+recvfrom
+renameat
+rseq
+rt_sigaction
+rt_sigprocmask
+sched_getaffinity
+sendto
+set_robust_list
+set_tid_address
+setsockopt
+shutdown
+sigaltstack
+socket
+socketpair
+statx
+unlinkat
+write
+@socket-domain AF_INET
+@socket-domain AF_INET6
+@socket-domain AF_UNIX
+@open-flags O_RDONLY|O_CLOEXEC
+@open-flags O_RDONLY|O_NOFOLLOW|O_CLOEXEC
+@open-flags O_RDONLY|O_NONBLOCK|O_CLOEXEC|O_DIRECTORY
+@open-flags O_RDWR|O_CREAT|O_CLOEXEC
+@open-flags O_RDWR|O_CREAT|O_NOFOLLOW|O_CLOEXEC
+@open-flags O_WRONLY|O_CREAT|O_TRUNC|O_NOFOLLOW|O_CLOEXEC

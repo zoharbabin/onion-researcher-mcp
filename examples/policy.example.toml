@@ -1,0 +1,97 @@
+# Access policy template. Copy to policy.toml in your config folder.
+# The server mounts that folder read-only. No tool can change this file.
+#
+# Parser: crates/core/src/policy.rs. Unknown keys are an error.
+# A test parses this file, so keep it valid.
+# Design: plans/ONION_RESEARCHER_PLAN.md section 8.1.
+
+# strict   = allowlisted hosts only, search off (default)
+# discover = allowlist plus hosts a human approves one by one, search on
+# open     = any valid v3 onion (a listed host is read and tagged, or refused with
+#            denylist = "block"). Needs allow_open_mode.
+mode = "strict"
+
+# Must be true for mode = "open". The server warns at startup when it is.
+allow_open_mode = false
+
+# What happens to a host on the abuse denylist.
+# tag   = do not refuse it (default). It goes through every other gate and every result about
+#         it is tagged denylisted: true. The list includes child abuse services: reading the
+#         text of such a page can be an offence in some countries. That risk is yours as the
+#         operator.
+# block = refuse it before any network call.
+# Any other value stops the start. See docs/reference/denylist.md, "Tag mode".
+denylist = "tag"
+
+# Hosts that may be fetched. With no entries, nothing can be fetched.
+# This entry is the Tor Project's own site, as listed on
+# https://onion.torproject.org/ (checked 2026-12-07). Check it again before use.
+[[allow]]
+host = "2gzyxa5ihm7nsggfxnu52rck2vv4rvmdlkiu3zzui5du4xyclen53wid.onion"
+label = "Tor Project website"
+ports = [80]
+# Other addresses of the same site. They count as one source. `onion_verify` with the check
+# mirrors fetches a mirror of a signed list only when it is named here (or a person approved it).
+mirrors = []
+# Full OpenPGP fingerprints of the keys that sign this site's OMG files. Copy them from a
+# source other than the site (a signed announcement, a directory you trust). `onion_verify`
+# with the check omg_files compares the signing key with them. Up to 8, 40 hex digits each,
+# spaces and colons allowed. Nothing writes this list for you: a first-seen key is only reported.
+# pgp_fingerprints = ["0123 4567 89AB CDEF 0123  4567 89AB CDEF 0123 4567"]
+
+# Limits for one MCP session.
+[budget.session]
+max_requests = 200
+max_new_hosts = 100
+max_bytes = 50_000_000
+max_search_queries = 50
+# Questions one session may show a person in "discover" mode (0 to 1000). A question
+# that gets no answer still counts. A host a person already decided on is not asked again.
+max_approval_prompts = 10
+
+# "discover" mode: how long to wait for a person to answer an approval question (1 to 600
+# seconds). No answer is the same as no approval, and the call never blocks longer.
+[approval]
+timeout_secs = 120
+
+# Limits per host.
+[budget.host]
+max_concurrent = 2
+min_gap_ms = 2000
+
+# One onion_hunt call stops after this many seconds (30 to 3600) and says so. The sources
+# it did not read come first in the next call.
+[budget.hunt]
+deadline_secs = 90
+
+# Search. Off in "strict" mode. In "discover" and "open" mode, `onion_search` always
+# matches your catalogs (see docs/reference/search.md) and then asks the remote engines that are on.
+# An engine sees every query it is asked. "ahmia" is on by default. Name it in `disabled` to turn
+# it off. Every other engine needs its id in `engines` and in `acknowledged`: the engine warning
+# is printed at start, and the file does not load without the acknowledgement. The other known id
+# is "vormweb" (unfiltered. Its markup was read on the onion site once, in a live run on
+# 2026-12-21. The engine address is checked against the abuse denylist at runtime. It was listed
+# in December 2026: with the default `denylist = "tag"` the engine is asked and its results are
+# tagged, and with "block" it is not asked.)
+[search]
+engines = []
+acknowledged = []
+disabled = []
+# Time one engine has for one search, in milliseconds (1000 to 120000).
+deadline_ms = 45000
+# Failures in a row that stop asking an engine, and how many seconds it stays stopped.
+breaker_failures = 3
+breaker_open_secs = 120
+
+# Redaction of personal data in tool output: "standard", "strict" or "off".
+# "off" also needs allow_unredacted = true, and every use is logged.
+[output]
+redaction = "standard"
+allow_unredacted = false
+
+# The server warns when its build is older than warn_days and refuses to
+# run after refuse_days. Set allow_stale = true to override the refusal.
+[staleness]
+warn_days = 90
+refuse_days = 180
+allow_stale = false

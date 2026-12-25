@@ -1,0 +1,83 @@
+# The Tor Project's own onion services, from https://onion.torproject.org/ (one clearnet read,
+# 2026-12-08), without the ones on the Ahmia abuse denylist snapshot of that day.
+# The approval is `owner:DATE` or `owner-delegated:DATE` (a pin an agent chose under the owner's O-10
+# delegation of 2026-12-12; the owner confirms it by approving the PR). A new line needs one.
+# A live run may contact only these. It refuses when it can read the page and the page lists another address for a name.
+# Format: name address. Public addresses of the Tor Project, not of any other service.
+# Review of changes to this file is the control. CI checks only that every address in a tracked
+# file is a pin, listed, or not a checksum-valid v3 address. The denylist check runs only where a
+# snapshot exists (not in CI), and never on pins or [engine] entries.
+alertmanager-03.torproject.org kqkhhtu5jdsk7brqd3gfttdr7o2h76roecx6do4fzdlpz4xta23tupid.onion
+alertmanager-04.torproject.org hr4xjsjwqtgb7zfnes5hhpzlnsgqcvb6sd5yi3wh5jr7wur3sm7ip6qd.onion
+alertmanager2.torproject.org uqduzmqiesrjqw2n7rc66h267mmbsxzacohrfhpoxm746wa46yh25jqd.onion
+arti.torproject.org hjirlp6fu47kox4cnede4zlvaeq672bibss3oxgmsnsc5mdxygqshbqd.onion
+aus1.torproject.org ot3ivcdxmalbsbponeeq5222hftpf3pqil24q3s5ejwo5t52l65qusid.onion
+aus2.torproject.org b5t7emfr2rn3ixr4lvizpi3stnni4j4p6goxho7lldf4qg4hz5hvpqid.onion
+bridges.torproject.org yq5jjvr7drkjrelzhut7kgclfuro65jjlivyzfmxiq2kyv5lickrl4qd.onion
+cloud.torproject.org ui3cpcohcoko6aydhuhlkwqqtvadhaflcc5zb7mwandqmcal7sbwzwqd.onion
+collector.torproject.org pgmrispjerzzf2tdzbfp624cg5vpbvdw2q5a3hvtsbsx25vnni767yad.onion
+collector2.torproject.org urscdffm73o4y6hpp3r43bgmudq42hq2ibdpkld6a7hy3qa44qbvc2yd.onion
+community.torproject.org xmrhfasfg5suueegrnc4gsgyi2tyclcy5oz7f5drnrodmdtob6t2ioyd.onion
+consensus-health.torproject.org tkskz5dkjel4xqyw5d5l3k52kgglotwn6vgb5wrl2oa5yi2szvywiyid.onion
+crm.torproject.org 6ojylpznauimd2fga3m7g24vd7ebkzlemxdprxckevqpzs347ugmynqd.onion
+db.torproject.org epnxy4oscv3yh2fjwfrvctnjsmj5ta5uxdkq6k2ce7borqvcsk4qxhid.onion
+deb.torproject.org apow7mjfryruh65chtdydfmqfpj5btws7nbocgtaovhvezgccyjazpqd.onion
+dev.crm.torproject.org eewp4iydzyu2a5d6bvqadadkozxdbhsdtmsoczu2joexfrjjsheaecad.onion
+dist.torproject.org scpalcwstkydpa3y7dbpkjs2dtr7zvtvdbyj3dqwkucfrwyixcl5ptqd.onion
+download.torproject.org vczcbkhpkhcywcyuyd7rfhu4bebsyscp2qoeyyvjva3km5py5rpisdid.onion
+exonerator.torproject.org pm46i5h2lfewyx6l7pnicbxhts2sxzacvsbmqiemqaspredf2gm3dpad.onion
+extra.torproject.org kkr72iohlfix5ipjg776eyhplnl2oiv5tz4h2y2bkhjix3quafvjd5ad.onion
+gitlab.torproject.org eweiibe6tdjsdprb4px6rqrzzcsi22m4koia44kc5pcjr7nec2rlxyad.onion
+grafana-03.torproject.org llbjf7gllgf5zbnd35vobmlvn7xt425m7etyxy5uxayjyg67ucu4swad.onion
+grafana-04.torproject.org 4khyllm5ypl2j5qbhn2bygsbyso5m5tf2ihiuivtq45wo3j7l2x2i7qd.onion
+grafana2.torproject.org f3vd6fyiccuppybkxiblgigej3pfvvqzjnhd3wyv7h4ee5asawf2fhqd.onion
+ircbouncer.torproject.org moz5kotsnjony4oxccxfo4lwk3pvoxmdoljibhgoonzgzjs5oemtjmqd.onion
+karma-03.torproject.org y5burun7p37mc6lsstwwxgxblexa7fmlpisklaump3fmre2fr7nqhyyd.onion
+karma-04.torproject.org ho33vhbzygv45wn4ek44hi3lckbhxm3gzyylf25w72uov3afj4s2nqqd.onion
+karma2.torproject.org h6necup44ztozsqs3my6g5pjljptqnm4auqrqcy6jdctoqvznmvh3qqd.onion
+metrics.torproject.org hctxrvjzfpvmzh2jllqhgvvkoepxb4kfzdjm6h7egcwlumggtktiftid.onion
+moat.torproject.org z7m7ogzdhu43nosvjtsuplfmuqa3ge5obahixydhmzdox6owwxfoxzid.onion
+newsletter.torproject.org a4ygisnerpgtc5ayerl22pll6cls3oyj54qgpm7qrmb66xrxts6y3lyd.onion
+nightlies.tbb.torproject.org umj4zbqdfcyevlkgqgpq6foxk3z75zzxsbgt5jqmfxofrbrjh3crbnad.onion
+nyx.torproject.org 3ewfgrt4gzfccp6bnquhqb266r3zepiqpnsk3falwygkegtluwuyevid.onion
+onion.torproject.org xao2lxsmia2edq2n5zxg6uahx6xox2t7bfjw6b5vdzsxi7ezmqob6qid.onion
+onionservices.torproject.org ttevhjjsjxz6uqqcjkbig5cycd7n7xv7cmd6f5fcvrqaaa7f3bj36wad.onion
+openpgpkey.torproject.org 2yldcptk56shc7lwieozoglw3t5ghty7m6mf2faysvfnzccqavbu2mad.onion
+people.torproject.org 5ecey6oe4rocdsfoigr4idu42cecm2j7zfogc3xc7kfn4uriehwrs6qd.onion
+prometheus-03.torproject.org uwkznof42jqlxzqlbp4xctv46ozfi6muecnstspvdfd4r22nmq2cuwqd.onion
+prometheus-04.torproject.org tthezy6mn2b4hjnimslevg7tyjtnm62wpegehasy3vu7xx3zerncxzqd.onion
+prometheus2.torproject.org vyo6yrqhl3by7d6n5t6hjkflaqbarjpqjnvapr5u5rafk4imnfrmcjyd.onion
+rbm.torproject.org nkuz2tpok7ctwd5ueer5bytj3bm42vp7lgjcsnznal3stotg6vyaakyd.onion
+rdsys-moat.torproject.org jcbdm4biw3aac57snk34brzc5fghbszrzde47idnlanj6kf6jmocdgqd.onion
+research.torproject.org xhqthou6scpfnwjyzc3ekdgcbvj76ccgyjyxp6cgypxjlcuhnxiktnqd.onion
+rpm.torproject.org 4ayyzfoh5qdrokqaejis3rdredhvf22n3migyxfudpkpunngfc7g4lqd.onion
+snowflake.torproject.org oljlphash3bpqtrvqpr5gwzrhroziw4mddidi5d2qa4qjejcbrmoypqd.onion
+spec.torproject.org i3xi5qxvbrngh3g6o7czwjfxwjzigook7zxzjmgwg5b7xnjcn5hzciad.onion
+staging.crm.torproject.org pt34uujusar4arrvsqljndqlt7tck2d5cosaav5xni4nh7bmvshyp2yd.onion
+stem.torproject.org mf34jlghauz5pxjcmdymdqbe5pva4v24logeys446tdrgd5lpsrocmqd.onion
+styleguide.torproject.org 7khzpw47s35pwo3lvtctwf2szvnq3kgglvzc22elx7of2awdzpovqmqd.onion
+submission.torproject.org givpjczyrb5jjseful3o5tn3tg7tidbu4gydl4sa5ekpcipivqaqnpad.onion
+support.torproject.org rzuwtpc4wb3xdzrj3yeajsvm3fkq4vbeubm2tdxaqruzzzgs5dwemlad.onion
+survey.torproject.org eh5esdnd6fkbkapfc6nuyvkjgbtnzq2is72lmpwbdbxepd2z7zbgzsqd.onion
+tb-manual.torproject.org dsbqrprgkqqifztta6h3w7i2htjhnq7d3qkh3c7gvc35e66rrcv66did.onion
+test-data.tbb.torproject.org umbk3kbgov4ekg264yulvbrpykfye7ohguqbds53qn547mdpt6o4qkad.onion
+tpa.torproject.org 65sphwmep6ti5oo3usizno67ox5jzsxxzgauzttjnqxhjtaem7wy4pyd.onion
+www.torproject.org 2gzyxa5ihm7nsggfxnu52rck2vv4rvmdlkiu3zzui5du4xyclen53wid.onion
+
+[o10-extra]
+# Hosts that are not the Tor Project's (DECISIONS O-10, research: tests/live/O10_RESEARCH.md).
+# Format: name address date source approval. The source is the https page that names the onion address.
+# The approval is `owner:DATE` or `owner-delegated:DATE` (a pin an agent chose under the owner's O-10
+# delegation of 2026-12-12; the owner confirms it by approving the PR). A new line needs one.
+# A live run may contact these only for the purpose named for each group in plans/DECISIONS.md
+# (O-10 rows): securedrop.org and onion.debian.org, to read their own index page; the three https
+# hosts below, for one TLS certificate check of `onion_verify` each, repeated at most twice after a transient failure
+# (owner decision 2026-12-20).
+securedrop.org sdolvtfhatvsysc6l34d65ymdwxcujausv7k5jk4cy5ttzhjoi6fzvyd.onion 2026-12-12 https://securedrop.org/ owner:2026-12-14
+onion.debian.org jvgypgbnfyvfopg5msp6nwr2sl2fd6xmnguq35n7rfkw3yungjn2i4yd.onion 2026-12-12 https://onion.debian.org/ owner:2026-12-14
+# The three https hosts (owner decision 2026-12-20; facebook.com dropped by owner decision 2026-12-21): one `onion_verify` `https_certificate` check each,
+# scenario `tls_onion`. No crawl, no link followed. Each source is a clearnet https page that names the
+# address. The older BBC address that the BBC article also names is not pinned.
+bbc.com bbcweb3hytmzhn5d532owbu6oqadra5z3ar726vq5kgwwn6aucdccrad.onion 2026-12-20 https://www.bbc.com/news/technology-50150981 owner:2026-12-20
+proton.me protonmailrmez3lotccipshtkleegetolb73fuirgj7r4o4vfu7ozyd.onion 2026-12-20 https://proton.me/support/tor-setup owner:2026-12-20
+tor.cloudflare-dns.com dns4torpnlfs2ifuz2s2yf3fc7rdmsbhm6rw75euj35pac6ap25zgqad.onion 2026-12-20 https://blog.cloudflare.com/welcome-hidden-resolver/ owner:2026-12-20

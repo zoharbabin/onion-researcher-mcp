@@ -1,0 +1,24 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(config/**)",
+      "Edit(config/**)",
+      "Read(state/**)",
+      "Edit(state/**)",
+      "Read(outbox/**)",
+      "Edit(outbox/**)",
+      "Read(.env)",
+      "Read(.env.*)",
+      "Edit(.env)",
+      "Edit(.env.*)",
+      "Bash(git push origin main)",
+      "Bash(git push origin main *)",
+      "Bash(git push * origin main)",
+      "Bash(git push --force *)",
+      "Bash(git push -f *)",
+      "Bash(git push * --force)",
+      "Bash(git push * --force *)",
+      "Bash(git push * -f)"
+    ]
+  }
+}

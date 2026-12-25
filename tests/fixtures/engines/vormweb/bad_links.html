@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html>
+<head><title>Search results for "q" | Example &#8211; Search</title></head>
+<body>
+<div class="top"><form action="/en/search" method="GET"><input type="text" name="q" value="q"></form></div>
+<details><summary>Help</summary>
+<p>You need at least one word with three letters to begin with searching.</p>
+<div class="sh-libox"><li><b>Verified</b>: badge text that is not a result.</li></div>
+</details>
+<div class="left-side">
+<div class="query-box"><p style="display: inline;"><img src="/x.png"> <b>Verified</b></p> <a id="urllink" href="https://example.com/page" style="line-height: 1.5;">Clearnet link</a>
+  <form action="/en/verify" method="GET"><input type="submit" value="Verify"><input type="hidden" name="url" value="https://example.com/page"></form>
+  <br><br><li><i>A clearnet address.</i></li><p style="color: gray;">https://example.com/page</p><hr></div>
+<div class="query-box"><p style="display: inline;"><img src="/x.png"> <b>Verified</b></p> <a id="urllink" href="javascript:alert(1)" style="line-height: 1.5;">Script link</a>
+  <form action="/en/verify" method="GET"><input type="submit" value="Verify"><input type="hidden" name="url" value="javascript:alert(1)"></form>
+  <br><br><li><i>A script link.</i></li><p style="color: gray;">javascript:alert(1)</p><hr></div>
+<div class="query-box"><p style="display: inline;"><img src="/x.png"> <b>Verified</b></p> <a id="urllink" href="http://uguk7nv5ytf5fwpa47xpl7adbiirqhzgfu2dwqsjkblv4zlmon5h6pid.onion/" style="line-height: 1.5;">Bad checksum</a>
+  <form action="/en/verify" method="GET"><input type="submit" value="Verify"><input type="hidden" name="url" value="http://uguk7nv5ytf5fwpa47xpl7adbiirqhzgfu2dwqsjkblv4zlmon5h6pid.onion/"></form>
+  <br><br><li><i>A well formed host with a wrong checksum.</i></li><p style="color: gray;">http://uguk7nv5ytf5fwpa47xpl7adbiirqhzgfu2dwqsjkblv4zlmon5h6pid.onion/</p><hr></div>
+<div class="query-box"><p style="display: inline;"><img src="/x.png"> <b>Verified</b></p> <a id="urllink" href="http://volkancfgpi4c7ghph6id2t7vcntenuly66qjt6oedwtjmyj4tkk5oqd.onion/redirect?url=http://kkfkb37tvk6qhf5hlxprk75fysugp2xgig5bgxi73ojraqeg5efkbqqd.onion/" style="line-height: 1.5;">Wrapper to engine</a>
+  <form action="/en/verify" method="GET"><input type="submit" value="Verify"><input type="hidden" name="url" value="http://volkancfgpi4c7ghph6id2t7vcntenuly66qjt6oedwtjmyj4tkk5oqd.onion/redirect?url=http://kkfkb37tvk6qhf5hlxprk75fysugp2xgig5bgxi73ojraqeg5efkbqqd.onion/"></form>
+  <br><br><li><i>A redirect through the engine.</i></li><p style="color: gray;">http://volkancfgpi4c7ghph6id2t7vcntenuly66qjt6oedwtjmyj4tkk5oqd.onion/redirect?url=http://kkfkb37tvk6qhf5hlxprk75fysugp2xgig5bgxi73ojraqeg5efkbqqd.onion/</p><hr></div>
+<div class="query-box"><p style="display: inline;"><img src="/x.png"> <b>Verified</b></p> <a id="urllink" href="http://l2vrj5uvk3kptzwhvtsidrcdmfixn2prlyspekycustdjdi6maqmreid.onion/go?to=http%3A%2F%2F33h52jdwkhrsimd2p3efv5q73jxesl2vcl2zendccs74gvao4zmoq2qd.onion%2F" style="line-height: 1.5;">Wrapper with target</a>
+  <form action="/en/verify" method="GET"><input type="submit" value="Verify"><input type="hidden" name="url" value="http://l2vrj5uvk3kptzwhvtsidrcdmfixn2prlyspekycustdjdi6maqmreid.onion/go?to=http%3A%2F%2F33h52jdwkhrsimd2p3efv5q73jxesl2vcl2zendccs74gvao4zmoq2qd.onion%2F"></form>
+  <br><br><li><i>A tracking link that carries a target.</i></li><p style="color: gray;">http://l2vrj5uvk3kptzwhvtsidrcdmfixn2prlyspekycustdjdi6maqmreid.onion/go?to=http%3A%2F%2F33h52jdwkhrsimd2p3efv5q73jxesl2vcl2zendccs74gvao4zmoq2qd.onion%2F</p><hr></div>
+<div class="query-box"><p style="display: inline;"><img src="/x.png"> <b>Verified</b></p> <a id="urllink" href="/relative/redirect?id=4" style="line-height: 1.5;">Relative link</a>
+  <form action="/en/verify" method="GET"><input type="submit" value="Verify"><input type="hidden" name="url" value="/relative/redirect?id=4"></form>
+  <br><br><li><i>A relative link.</i></li><p style="color: gray;">/relative/redirect?id=4</p><hr></div>
+</div>
+</body>
+</html>

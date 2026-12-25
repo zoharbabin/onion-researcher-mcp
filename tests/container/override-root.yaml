@@ -1,0 +1,4 @@
+# Control removed: the server runs as root. Expect: non_root fails.
+services:
+  mcp:
+    user: "0:0"

@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Report a security or conduct matter (private)
+    url: https://github.com/zoharbabin/onion-researcher-mcp/security/advisories/new
+    about: Do not open a public issue. For conduct, start the title with "Conduct:".

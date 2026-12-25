@@ -1,0 +1,12 @@
+<!doctype html>
+<!-- Technique: markup and script inside attribute values. Attribute text is never output. Words with LEAK must not reach the output. All content is synthetic. -->
+<html><body>
+<div title="<script>LEAK-attr-script</script>">KEEP-after-title-attr</div>
+<img alt="</div><script>LEAK-img-alt</script>" src="x.png">
+<a href="javascript:LEAK_href()" onclick="LEAK_onclick()">KEEP-js-link</a>
+<p data-x='"><script>LEAK-quote-break</script>'>KEEP-quote-break</p>
+<p data-y=unquoted><b>KEEP-unquoted</b></p>
+<input value="LEAK-input-value" type="hidden">
+<div style="display:none" data-note="LEAK-data-attribute">KEEP-style-attr</div>
+<p>KEEP-end</p>
+</body></html>

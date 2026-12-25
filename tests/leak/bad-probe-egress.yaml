@@ -1,0 +1,6 @@
+# Known-bad case: the probe also sits on the egress network.
+# tests/leak/negative.sh requires run.sh to FAIL with this override.
+services:
+  probe:
+    networks:
+      tor-ext: {}

@@ -1,0 +1,7 @@
+# Control removed: the seccomp filter (the default profile is switched off).
+# Expect: seccomp_filter fails.
+services:
+  mcp:
+    security_opt: !override
+      - no-new-privileges:true
+      - seccomp=unconfined

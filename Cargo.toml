@@ -1,0 +1,77 @@
+[workspace]
+resolver = "3"
+members = ["crates/core", "crates/net", "crates/server", "crates/testkit"]
+
+[workspace.package]
+version = "0.17.0"
+edition = "2024"
+rust-version = "1.100"
+license = "MIT"
+repository = "https://github.com/zoharbabin/onion-researcher-mcp"
+publish = false
+
+[workspace.dependencies]
+# Checked on crates.io: owners tokio-rs, repository tokio-rs/tokio, release in the last 2 months.
+tokio = { version = "1.54", default-features = false }
+# Checked on crates.io: owner epage and the toml-rs team, repository toml-rs/toml, release in the last 2 months.
+# Parser only (`parse` + `serde` for `toml::Table`). No derive, so no proc-macro crates. No I/O.
+toml = { version = "1.2", default-features = false, features = ["parse", "serde"] }
+# Checked on crates.io: RustCrypto org (owners tarcieri, newpavlov), repository RustCrypto/hashes, release in the last month.
+# Pure Rust, no network code. Used for the audit chain and host hashes.
+sha2 = { version = "0.11", default-features = false }
+# Checked on crates.io: RustCrypto org (owner newpavlov), repository RustCrypto/MACs, release in the last 9 months.
+# Pure Rust. Keyed host hash for the audit trail.
+hmac = { version = "0.13", default-features = false }
+# Checked on crates.io: owner RustCrypto team (github:rustcrypto:hashes), repository RustCrypto/hashes, release 0.12.0 in May 2026. SHA3-256 for the v3 onion checksum, Keccak-256 for the Ethereum and Monero address checksums.
+sha3 = { version = "0.12", default-features = false }
+# State store (plan 12, DECISIONS O-6). Checked on crates.io: RustCrypto org (owners newpavlov and the aeads team), repository RustCrypto/AEADs, release 0.11.0 on 2026-08-05. Pure Rust. NCC Group reviewed an earlier version in 2020. No `getrandom`: callers pass nonces in.
+chacha20poly1305 = { version = "0.11", default-features = false, features = ["alloc", "zeroize"] }
+# Checked on crates.io: RustCrypto org (owners newpavlov and the kdfs team), repository RustCrypto/KDFs, release 0.13.0 on 2026-03-30. Not audited by itself. Builds on `hmac` and `sha2`, which are already in the tree.
+hkdf = { version = "0.13", default-features = false }
+# Checked on crates.io: RustCrypto org (owner tarcieri and the utils team), repository RustCrypto/utils, release 1.9.2 on 2026-11-17. Clears key bytes on drop without unsafe code in our crates.
+zeroize = { version = "1", default-features = false, features = ["alloc"] }
+# HTTP stack. hyperium crates (owner seanmonstar and hyperium core). No TLS or DNS in these features.
+hyper = { version = "1.13", default-features = false, features = ["client", "http1"] }
+hyper-util = { version = "0.1", default-features = false, features = ["tokio"] }
+http-body-util = "0.1"
+bytes = "1"
+# TLS. Crypto provider is aws-lc-rs (see plans/DECISIONS.md O-7). No ring, no native-tls, no openssl.
+rustls = { version = "0.23", default-features = false, features = ["aws-lc-rs", "std", "tls12"] }
+tokio-rustls = { version = "0.26", default-features = false, features = ["aws-lc-rs", "tls12"] }
+# Mozilla root certificates as data. The server image has no system trust store.
+webpki-roots = "1"
+# Test certificates are built inside tests: .gitignore drops *.pem and *.key.
+rcgen = { version = "0.14", default-features = false, features = ["aws_lc_rs", "pem"] }
+# Evidence signing (plan 13.5, task P6-4). Ed25519 from the crate that rustls already uses as its crypto provider, so no new package is locked. Checked on crates.io: repository aws/aws-lc-rs, version 1.19.0 (already in Cargo.lock), license ISC AND (Apache-2.0 OR ISC). No default features: no `untrusted` input and signature API of `ring`.
+aws-lc-rs = { version = "1.19", default-features = false, features = ["aws-lc-sys", "alloc"] }
+# In-process file system sandbox (plan 18, task P7-2, DECISIONS 2026-12-10). Checked on crates.io: owner l0kod (Mickael Salaun, the author of Landlock in the Linux kernel), repository landlock-lsm/rust-landlock, release 0.4.8 on 2026-11-20, MIT OR Apache-2.0. It wraps three syscalls and holds the `unsafe` itself, so our crates stay unsafe-free. New packages: landlock, enumflags2, enumflags2_derive. The rest (libc, thiserror, proc-macro2, quote, syn, unicode-ident) is in the tree already. Linux only.
+landlock = "0.4.8"
+# Pure Rust backend, no C code. gzip only.
+flate2 = { version = "1.1", default-features = false, features = ["rust_backend"] }
+
+# Checked on crates.io: owners jamadeo, alexhancock, DaleSeo, repository modelcontextprotocol/rust-sdk (the official MCP Rust SDK), release 3.16.0 on 2026-12-17.
+# Stdio server only. No HTTP or SSE transport, no client, no auth, no reqwest.
+rmcp = { version = "3.16.0", default-features = false, features = ["server", "transport-io"] }
+# Checked on crates.io: owners dtolnay and the serde-rs publish team, repository serde-rs/json, release 1.0.157 on 2026-12-07. Already in the tree through rmcp.
+serde_json = { version = "1", default-features = false, features = ["std"] }
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+# Errors are values. No panics in production paths (tests are exempt, see clippy.toml).
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+todo = "deny"
+unimplemented = "deny"
+dbg_macro = "deny"
+# stdout is the MCP JSON-RPC channel. Logs and diagnostics go to stderr.
+print_stdout = "deny"
+
+[profile.release]
+panic = "abort"
+overflow-checks = true
+lto = "thin"
+codegen-units = 1
+strip = "symbols"

@@ -1,0 +1,56 @@
+[package]
+name = "onion-researcher-mcp"
+description = "MCP server for searching, reading and verifying public .onion pages."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lib]
+name = "onion_researcher_mcp"
+path = "src/lib.rs"
+
+[[bin]]
+name = "onion-researcher-mcp"
+path = "src/main.rs"
+
+# Test-only. The stdio tests start the server under injected self-check facts
+# (see `selfcheck::Platform`). Cargo builds this binary only with the
+# `test-harness` feature, which only the dev-dependency below turns on, so a
+# normal `cargo build` and the Docker image never contain it.
+# `scripts/check-dockerfiles.sh` rejects a `--features` flag in the image build.
+[[bin]]
+name = "mcp-harness"
+path = "harness/mcp_harness.rs"
+required-features = ["test-harness"]
+
+[features]
+test-harness = []
+
+[dependencies]
+onion-researcher-core = { path = "../core" }
+onion-researcher-net = { path = "../net" }
+tokio = { workspace = true, features = ["rt", "net", "time", "io-util", "sync", "signal"] }
+rmcp.workspace = true
+aws-lc-rs.workspace = true
+flate2.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+zeroize.workspace = true
+
+# Landlock is a Linux kernel feature. Other targets build without it and report `unavailable`.
+[target.'cfg(target_os = "linux")'.dependencies]
+landlock.workspace = true
+
+[dev-dependencies]
+# The package itself, to switch on `test-harness` when its tests are built.
+onion-researcher-mcp = { path = ".", features = ["test-harness"] }
+onion-researcher-testkit = { path = "../testkit" }
+# Already in the tree through core. Tests build v3 onion addresses with valid checksums.
+sha3.workspace = true
+# A paused clock for the canary timing tests. A feature of tokio, no new crate.
+tokio = { workspace = true, features = ["test-util"] }
+[lints]
+workspace = true

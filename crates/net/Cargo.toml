@@ -1,0 +1,30 @@
+[package]
+name = "onion-researcher-net"
+description = "Network layer for onion-researcher-mcp: SOCKS5 client and HTTP over it."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+onion-researcher-core = { path = "../core" }
+tokio = { workspace = true, features = ["net", "io-util", "time", "rt", "sync"] }
+hyper = { workspace = true }
+hyper-util = { workspace = true }
+http-body-util = { workspace = true }
+bytes = { workspace = true }
+flate2 = { workspace = true }
+rustls = { workspace = true }
+tokio-rustls = { workspace = true }
+webpki-roots = { workspace = true }
+
+[dev-dependencies]
+rcgen = { workspace = true }
+onion-researcher-testkit = { path = "../testkit" }
+flate2 = { workspace = true }
+tokio = { workspace = true, features = ["rt", "macros", "test-util"] }

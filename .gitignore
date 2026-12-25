@@ -1,0 +1,46 @@
+/target/
+__pycache__/
+**/*.rs.bk
+.DS_Store
+.env
+.env.*
+!.env.example
+
+# Local operator config and state. Never commit real policy, engagements,
+# monitors, catalogs, keys, findings or audit logs.
+/config/
+/state/
+/outbox/
+*.key
+*.pem
+# Backups of the config folder and the state volume. They hold keys and page text.
+config-backup.tgz
+state-backup.tgz
+
+# Optional local CA for builds behind a TLS-intercepting proxy (docker/extra-ca/README.md).
+/docker/extra-ca/*.crt
+/docker/extra-ca/*.pem
+
+# Denylist snapshots, never committed. denylist-snapshot/ is the copy the live suite uses.
+/docker/mcp/denylist/
+/denylist-snapshot/
+
+# Fuzzing (P7-3): build output, the grown corpus, crash files, and the seeds that
+# `make fuzz-seeds` generates at run time. Only the sources are committed.
+/fuzz/target/
+/fuzz/corpus/
+/fuzz/artifacts/
+/fuzz/seeds/
+/fuzz/coverage/
+
+# Local Claude Code settings
+.claude/settings.local.json
+
+# Agent worktrees
+/.claude/worktrees/
+
+# Raw transcripts of the agent scenarios. Only the scrubbed summary is committed.
+/tests/agent/out/
+
+# Results of live runs (hashes and codes only, but local data).
+/tests/live/last-run-*

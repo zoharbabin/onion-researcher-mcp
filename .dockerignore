@@ -1,0 +1,14 @@
+target
+.git
+.github
+.claude
+plans
+docs
+examples
+compliance
+tests
+config
+state
+outbox
+*.md
+docker/extra-ca/README.md

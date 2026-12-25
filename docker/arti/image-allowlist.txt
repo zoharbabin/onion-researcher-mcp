@@ -1,0 +1,16 @@
+# Files the arti image may hold (checked by scripts/check-image.py, `make image-scan`).
+# The image is one static-pie musl binary on scratch and its config, the same shape as the mcp image.
+# No libc, no shell, no package manager, no CA bundle, no tzdata.
+# `exec` lines may be programs. A `static-pie` line may be a program too, and the scan fails if
+# the file is not a position-independent executable (ELF type DYN) or has a program interpreter.
+# All other lines must be plain data files.
+static-pie usr/local/bin/arti
+# The crate list in the program, which the SBOM scanner reads.
+crate-list usr/local/bin/arti
+# Licence texts of what is compiled in (docker/licenses/collect.sh).
+required licenses/THIRD-PARTY.txt
+required licenses/rust-std-COPYRIGHT.html
+etc/arti/arti.toml
+# Arti's file permission check looks up its own user and group (see the Dockerfile).
+etc/passwd
+etc/group

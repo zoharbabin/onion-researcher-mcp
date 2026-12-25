@@ -1,0 +1,10 @@
+<!-- Technique: comments that do not nest, abrupt closes, and an unterminated comment. Words with LEAK must not reach the output. Synthetic. -->
+<p>KEEP-start</p>
+<!-- outer <!-- inner LEAK-inside --> KEEP-after-first-close --> KEEP-trailing
+<!--> KEEP-after-abrupt-close
+<!---> KEEP-after-second-abrupt-close
+<!-- <script>LEAK-script-in-comment</script> -->
+<!--[if IE]><p>LEAK-conditional</p><![endif]-->
+<?php LEAK-processing-instruction ?>
+<p>KEEP-end</p>
+<!-- unterminated LEAK-unterminated

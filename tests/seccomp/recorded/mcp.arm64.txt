@@ -1,0 +1,44 @@
+brk
+clone
+close
+connect
+epoll_create1
+epoll_ctl
+epoll_pwait
+eventfd2
+execve
+exit
+exit_group
+fcntl
+fstat
+futex
+getrandom
+getsockopt
+gettid
+landlock_add_rule
+landlock_create_ruleset
+landlock_restrict_self
+madvise
+mmap
+mprotect
+mremap
+munmap
+newfstatat
+openat
+ppoll
+prctl
+read
+recvfrom
+rt_sigaction
+rt_sigprocmask
+sendto
+set_tid_address
+shutdown
+sigaltstack
+socket
+socketpair
+write
+writev
+@socket-domain AF_UNIX
+@open-flags O_RDONLY|O_LARGEFILE|O_CLOEXEC
+@open-flags O_RDONLY|O_LARGEFILE|O_CLOEXEC|O_PATH

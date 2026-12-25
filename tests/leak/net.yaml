@@ -1,0 +1,25 @@
+# Moves the leak suite to its own subnet, so it runs next to a dev stack and the other suites
+# (compose.yaml fixes 10.199.0.0/29, tests/container/net.yaml uses 10.199.77.0/29, tests/live
+# uses .78 and .79, and Docker refuses two networks with the same subnet). Arti listens on the
+# address in `docker/arti/arti.toml`, so the new address is passed with `-o`, and `net` dials the
+# new address. `mcp` has no network. Nothing else changes.
+# tests/leak/lib.sh reads the addresses from this file and from probe.yaml. Do not repeat them elsewhere.
+# scripts/check-leak-project.py fails when this subnet clashes with another suite.
+services:
+  arti:
+    command: ["-o", "proxy.socks_listen=\"10.199.81.2:9150\""]
+    networks:
+      tor-int:
+        ipv4_address: 10.199.81.2
+  net:
+    environment:
+      ONION_SOCKS_ADDR: "10.199.81.2:9150"
+    networks:
+      tor-int:
+        ipv4_address: 10.199.81.3
+
+networks:
+  tor-int:
+    ipam:
+      config: !override
+        - subnet: 10.199.81.0/29

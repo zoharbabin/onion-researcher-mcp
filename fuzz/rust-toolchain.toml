@@ -1,0 +1,5 @@
+# Pinned nightly for the fuzz crate (cargo-fuzz needs -Z flags). Bump it on purpose, in a PR.
+# The stable toolchain of the main workspace is in ../rust-toolchain.toml.
+[toolchain]
+channel = "nightly-2026-12-01"
+profile = "minimal"

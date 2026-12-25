@@ -1,0 +1,36 @@
+# Arti proxy config for the `arti` container.
+# Every security-relevant default is stated explicitly so a changed upstream
+# default cannot weaken it silently. Option names are taken from the TOML
+# files shipped in the arti 2.9.0 crate.
+
+[application]
+watch_configuration = false
+permit_debugging = false
+allow_running_as_root = false
+
+[proxy]
+# Bind only to the static address on the internal network (see compose.yaml).
+socks_listen = "10.199.0.2:9150"
+dns_listen = 0
+
+[logging]
+console = "info"
+log_sensitive_information = false
+
+[storage]
+cache_dir = "/var/lib/arti/cache"
+state_dir = "/var/lib/arti/state"
+# The default path is under $HOME, which is read-only in this container.
+port_info_file = "/var/lib/arti/state/public/port_info.json"
+
+[address_filter]
+allow_local_addrs = false
+allow_resolving_local_addrs = false
+allow_onion_addrs = true
+
+[vanguards]
+mode = "full"
+
+[system]
+# Keep below the container memory limit in compose.yaml (512m).
+memory.max = "384 MiB"

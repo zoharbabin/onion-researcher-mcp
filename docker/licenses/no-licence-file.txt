@@ -1,0 +1,60 @@
+# Crates that ship no licence file in their published source: name|licence field|text.
+# The text is `Apache-2.0` (the standard text, one of the licences the crate offers), `project`
+# (the LICENSE of this repository) or a file in texts/ taken from the upstream repository.
+# collect.sh fails on a crate that has no licence file and no line here, and on a changed licence
+# field. Add a line only after you read the licence of the crate.
+amplify_num|Apache-2.0|Apache-2.0
+arti-client|MIT OR Apache-2.0|Apache-2.0
+arti|MIT OR Apache-2.0|Apache-2.0
+caret|MIT OR Apache-2.0|Apache-2.0
+cookie-factory|MIT|cookie-factory-MIT.txt
+fs-mistrust|MIT OR Apache-2.0|Apache-2.0
+fslock-guard|MIT OR Apache-2.0|Apache-2.0
+futures-copy|MIT OR Apache-2.0|Apache-2.0
+oneshot-fused-workaround|MIT OR Apache-2.0|Apache-2.0
+onion-researcher-core|MIT|project
+onion-researcher-mcp|MIT|project
+onion-researcher-net|MIT|project
+retry-error|MIT OR Apache-2.0|Apache-2.0
+safelog|MIT OR Apache-2.0|Apache-2.0
+saturating-time|MIT OR Apache-2.0|Apache-2.0
+slotmap-careful|MIT OR Apache-2.0|Apache-2.0
+tor-async-utils|MIT OR Apache-2.0|Apache-2.0
+tor-basic-utils|MIT OR Apache-2.0|Apache-2.0
+tor-bin-common|MIT OR Apache-2.0|Apache-2.0
+tor-bytes|MIT OR Apache-2.0|Apache-2.0
+tor-cell|MIT OR Apache-2.0|Apache-2.0
+tor-cert|MIT OR Apache-2.0|Apache-2.0
+tor-chanmgr|MIT OR Apache-2.0|Apache-2.0
+tor-checkable|MIT OR Apache-2.0|Apache-2.0
+tor-circmgr|MIT OR Apache-2.0|Apache-2.0
+tor-config-path|MIT OR Apache-2.0|Apache-2.0
+tor-config-shared|MIT OR Apache-2.0|Apache-2.0
+tor-config|MIT OR Apache-2.0|Apache-2.0
+tor-consdiff|MIT OR Apache-2.0|Apache-2.0
+tor-dirclient|MIT OR Apache-2.0|Apache-2.0
+tor-dircommon|MIT OR Apache-2.0|Apache-2.0
+tor-dirmgr|MIT OR Apache-2.0|Apache-2.0
+tor-error|MIT OR Apache-2.0|Apache-2.0
+tor-general-addr|MIT OR Apache-2.0|Apache-2.0
+tor-guardmgr|MIT OR Apache-2.0|Apache-2.0
+tor-hsclient|MIT OR Apache-2.0|Apache-2.0
+tor-hscrypto|MIT OR Apache-2.0|Apache-2.0
+tor-key-forge|MIT OR Apache-2.0|Apache-2.0
+tor-keymgr|MIT OR Apache-2.0|Apache-2.0
+tor-linkspec|MIT OR Apache-2.0|Apache-2.0
+tor-llcrypto|MIT OR Apache-2.0|Apache-2.0
+tor-log-ratelim|MIT OR Apache-2.0|Apache-2.0
+tor-memquota-cost|MIT OR Apache-2.0|Apache-2.0
+tor-memquota|MIT OR Apache-2.0|Apache-2.0
+tor-netdir|MIT OR Apache-2.0|Apache-2.0
+tor-netdoc|MIT OR Apache-2.0|Apache-2.0
+tor-persist|MIT OR Apache-2.0|Apache-2.0
+tor-protover|MIT OR Apache-2.0|Apache-2.0
+tor-proto|MIT OR Apache-2.0|Apache-2.0
+tor-relay-selection|MIT OR Apache-2.0|Apache-2.0
+tor-rtcompat|MIT OR Apache-2.0|Apache-2.0
+tor-socksproto|MIT OR Apache-2.0|Apache-2.0
+tor-units|MIT OR Apache-2.0|Apache-2.0
+void|MIT|void-LICENSE-MIT.txt
+web-time-compat|MIT OR Apache-2.0|Apache-2.0

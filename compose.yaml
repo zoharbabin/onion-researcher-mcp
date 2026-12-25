@@ -1,0 +1,212 @@
+# onion-researcher-mcp: service layout (plan 18, "split fetcher").
+#
+#   [mcp] --unix socket (volume net-run, read-only)--> [net] --tor-int (internal, no route out)--> [arti] --tor-ext--> Tor relays
+#   [watch] (opt-in, profile "watch") reaches `net` the same way and is the only writer of the state volume
+#   compose.gvisor.yaml (opt-in override, `-f compose.yaml -f compose.gvisor.yaml`) runs mcp and watch under gVisor
+#
+# `mcp` and `watch` have no network at all (`network_mode: none`): no interface, no address, no route,
+# no DNS. They parse hostile pages and have nothing to send them over. The one thing they can reach is
+# the socket of `net`, which dials Arti for them. Any number of `mcp` sessions share one `net`: no
+# address is fixed on their side. `net` is the only service on `tor-int` besides Arti.
+#
+# Rules this file must keep (see AGENTS.md "Invariants"):
+#   - no `ports:` on any service
+#   - `mcp` and `watch` have `network_mode: none` and no `networks:`. Only `net` and `arti` are on tor-int
+#   - nothing mounts the Docker socket
+#   - every mount on `mcp` is read-only. The socket volume net-run is read-only for `mcp` and `watch`
+#   - one writer of state: only `watch` writes the volume `state`. Only `net` writes net-run (its own socket)
+#     (arti-data is Arti's own)
+#   - every service: non-root, read_only, cap_drop ALL, no-new-privileges,
+#     no core dumps, and its own seccomp allowlist (docker/seccomp/<service>.json)
+#
+# Images are built locally in early phases. From the first release they are
+# named by digest.
+
+name: onion-researcher
+
+x-hardening: &hardening
+  read_only: true
+  cap_drop: [ALL]
+  user: "65532:65532"
+  pids_limit: 256
+  ipc: private
+  ulimits:
+    core: 0
+    # Open files: a cap far below the Docker default (over a million). No service needs more.
+    nofile: 65536
+  # A container log has a size cap, so a noisy service cannot fill the disk of the host.
+  logging:
+    driver: json-file
+    options:
+      max-size: "10m"
+      max-file: "3"
+
+services:
+  arti:
+    <<: *hardening
+    build:
+      context: .
+      dockerfile: docker/arti/Dockerfile
+    image: onion-researcher/arti:dev
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+      # Compose resolves the path against the project directory (the folder of
+      # this file, or --project-directory), not the working folder.
+      - seccomp=./docker/seccomp/arti.json
+    mem_limit: 512m
+    # The same as mem_limit: no swap on top of the memory cap.
+    memswap_limit: 512m
+    cpus: 1.0
+    tmpfs:
+      - /tmp:size=64m,noexec,nosuid,nodev
+    volumes:
+      - arti-data:/var/lib/arti
+    networks:
+      tor-ext: {}
+      tor-int:
+        ipv4_address: 10.199.0.2
+
+  # The fetcher. The same image as `mcp`, started as `net-serve`. It is the only process that dials
+  # Arti. It reads no config and no key, and it writes only its own socket in net-run.
+  net:
+    <<: *hardening
+    image: onion-researcher/mcp:dev
+    command: ["net-serve"]
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+      - seccomp=./docker/seccomp/net.json
+    mem_limit: 512m
+    # The same as mem_limit: no swap on top of the memory cap.
+    memswap_limit: 512m
+    cpus: 1.0
+    tmpfs:
+      - /tmp:size=64m,noexec,nosuid,nodev
+    environment:
+      # Literal IP on purpose: the binary has no DNS resolver.
+      ONION_SOCKS_ADDR: "10.199.0.2:9150"
+      ONION_NET_SOCKET: /run/net/fetch.sock
+    # Healthy when `net` answers on its socket and Arti answers a SOCKS5 greeting. The image has no
+    # shell, so the check is a subcommand of the binary. `mcp` does not wait for it: a server that
+    # starts while Arti is down still gives its own typed refusal (exit 77).
+    healthcheck:
+      test: ["CMD", "/onion-researcher-mcp", "net-check"]
+      interval: 30s
+      timeout: 8s
+      retries: 3
+      start_period: 40s
+    volumes:
+      # The only writable mount of `net`: the folder of its own socket.
+      - net-run:/run/net
+    depends_on:
+      - arti
+    networks:
+      tor-int:
+        ipv4_address: 10.199.0.3
+
+  mcp:
+    <<: *hardening
+    build:
+      context: .
+      dockerfile: docker/mcp/Dockerfile
+      args:
+        # Unix seconds. Unset means a dev build: age `unknown`, never refused.
+        ONION_BUILD_EPOCH: "${ONION_BUILD_EPOCH:-}"
+    image: onion-researcher/mcp:dev
+    restart: "no"
+    security_opt:
+      - no-new-privileges:true
+      - seccomp=./docker/seccomp/mcp.json
+    # No container log by default: Docker would write every tool result, page text included, to the
+    # disk of the host. The client still gets stdout and stderr. ONION_MCP_LOG_DRIVER=json-file (or
+    # local) keeps a log, with the same size caps as the other services.
+    logging:
+      driver: "${ONION_MCP_LOG_DRIVER:-none}"
+      options:
+        max-size: "10m"
+        max-file: "3"
+    stdin_open: true
+    mem_limit: 512m
+    # The same as mem_limit: no swap on top of the memory cap.
+    memswap_limit: 512m
+    cpus: 1.0
+    tmpfs:
+      - /tmp:size=64m,noexec,nosuid,nodev
+    # No network at all: no interface, no route, no DNS. Fetches go through the socket of `net`.
+    network_mode: none
+    environment:
+      ONION_NET_SOCKET: /run/net/fetch.sock
+    volumes:
+      # Operator config (policy.toml) and the denylist/ folder of scripts/setup.sh. Read-only.
+      # `config/` is gitignored. A missing folder means strict mode, empty allowlist.
+      # The plugin sets ONION_CONFIG_HOST_DIR so the config survives plugin updates.
+      - ${ONION_CONFIG_HOST_DIR:-./config}:/config:ro
+      # Findings written by `watch`. Read-only here: `watch` is the only writer.
+      - state:/state:ro
+      # The socket of `net`. A connect needs no write access to the mount.
+      - net-run:/run/net:ro
+    depends_on:
+      - net
+
+  # Opt-in: `docker compose --profile watch up -d watch`. A plain `up` or `run mcp` never
+  # starts it. `mcp` reads its own copy of the state key (see `secrets` below) for stable
+  # subject ids. Without that file `mcp` still runs, with ids that are random for each start.
+  watch:
+    <<: *hardening
+    # The same image as `mcp` (the binary has a `watch` subcommand). No `build:` here, so the
+    # two services can never hold different images. `make images` builds it (the mcp build).
+    image: onion-researcher/mcp:dev
+    command: ["watch"]
+    profiles: ["watch"]
+    restart: "on-failure:5"
+    security_opt:
+      - no-new-privileges:true
+      - seccomp=./docker/seccomp/watch.json
+    mem_limit: 512m
+    # The same as mem_limit: no swap on top of the memory cap.
+    memswap_limit: 512m
+    cpus: 1.0
+    tmpfs:
+      - /tmp:size=64m,noexec,nosuid,nodev
+    network_mode: none
+    environment:
+      ONION_NET_SOCKET: /run/net/fetch.sock
+      ONION_STATE_DIR: /state
+      ONION_STATE_KEY_FILE: /run/secrets/state_key
+    volumes:
+      - ${ONION_CONFIG_HOST_DIR:-./config}:/config:ro
+      # The only writable mount in this file besides Arti's own volume.
+      - state:/state
+      - net-run:/run/net:ro
+    secrets:
+      - state_key
+    depends_on:
+      - net
+
+networks:
+  tor-ext:
+    driver: bridge
+  tor-int:
+    driver: bridge
+    internal: true
+    enable_ipv6: false
+    ipam:
+      config:
+        - subnet: 10.199.0.0/29
+
+volumes:
+  arti-data: {}
+  state: {}
+  net-run: {}
+
+# The root key of the watcher state. A file on the host, never in the image or in the
+# repository. Only `watch` gets it as a Docker secret. The default path is inside the config
+# folder, which `mcp` mounts read-only, so `mcp` can read the same file at /config/state.key.
+# That is how `onion_monitor_findings` decrypts, and how `mcp` keys the subject ids (without
+# the file the ids are random for each start, and differ from the stable ids in the `watch`
+# audit trail). It can decrypt and cannot write.
+# `config/` is ignored by the repository.
+secrets:
+  state_key:
+    file: ${ONION_STATE_KEY_HOST_FILE:-${ONION_CONFIG_HOST_DIR:-./config}/state.key}

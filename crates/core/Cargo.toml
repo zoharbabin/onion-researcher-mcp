@@ -1,0 +1,29 @@
+[package]
+name = "onion-researcher-core"
+description = "Pure logic for onion-researcher-mcp: no I/O, no network, no clock."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+# Verify only: RSA and Ed25519 signature checks and SHA-1 and SHA-2 hashes for the OpenPGP reader.
+# Already in the tree as the TLS provider. No key generation and no randomness in this crate.
+aws-lc-rs.workspace = true
+chacha20poly1305.workspace = true
+hkdf.workspace = true
+hmac.workspace = true
+sha2.workspace = true
+sha3.workspace = true
+toml.workspace = true
+zeroize.workspace = true
+
+[dev-dependencies]
+onion-researcher-testkit = { path = "../testkit" }
+# Reference reader for the strict JSON reader tests. Already in the tree (version pinned in the workspace).
+serde_json.workspace = true
+
+[lints]
+workspace = true

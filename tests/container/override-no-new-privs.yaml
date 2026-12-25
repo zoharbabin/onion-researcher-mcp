@@ -1,0 +1,4 @@
+# Control removed: no-new-privileges. Expect: no_new_privileges fails.
+services:
+  mcp:
+    security_opt: !override []

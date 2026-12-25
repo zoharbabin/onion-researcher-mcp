@@ -1,0 +1,155 @@
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  rust:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install pinned toolchain
+        run: |
+          channel=$(sed -n 's/^channel = "\(.*\)"/\1/p' rust-toolchain.toml)
+          rustup toolchain install "$channel" --profile minimal --component rustfmt,clippy
+      # The sandbox tests skip on a kernel without Landlock. Where the runner has it, a skip is a
+      # failure (ONION_REQUIRE_LANDLOCK_TEST=1). Where it does not, say so in the run: a skip is
+      # not a pass.
+      - name: Landlock on this runner
+        run: |
+          if grep -qw landlock /sys/kernel/security/lsm 2>/dev/null; then
+            echo "ONION_REQUIRE_LANDLOCK_TEST=1" >> "$GITHUB_ENV"
+            echo "Landlock is on in this kernel: the sandbox tests must run and pass."
+          else
+            echo "::warning title=Landlock tests SKIPPED::this runner kernel has no Landlock, so the sandbox tests do not run. This is not a pass."
+            echo "### Landlock sandbox tests SKIPPED: no Landlock on this runner" >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - run: make fmt-check
+      - run: make lint
+      - run: make test
+      - run: make banned-deps
+      - run: make fuzz-deps-check
+      - run: make denylist-script-test
+
+  policy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # The capture filter test of `make live-check` runs the real `tcpdump`. With `CI` set, a
+      # missing tcpdump fails the test instead of skipping it.
+      - name: Install tcpdump
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends tcpdump
+      - run: make live-check
+      - run: make dockerfiles
+      - run: make compose-check
+      - run: make names
+      - run: make onion-check
+      - run: make controls
+      - run: make release-check
+      - run: make plugin-check
+      - run: make save-audit-check
+      - run: make open-mode-check
+      - run: make seccomp-check
+      - run: make hardening-check
+      - run: make image-check
+      - run: make arti-lock-check
+      - run: make licences-check
+      - run: make controls-check
+      - run: make leak-project-check
+      - run: make nested-check
+      - run: make docs-check
+
+  # Builds both images and checks them. No Tor traffic: the Tor suites
+  # (make test-container, make test-leak) stay manual, see plans/DECISIONS.md.
+  # The build cache keeps the Arti build off the critical path after the first run.
+  container-static:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - name: Build the mcp image
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: docker/mcp/Dockerfile
+          load: true
+          tags: onion-researcher/mcp:dev
+          cache-from: type=gha,scope=mcp
+          cache-to: type=gha,scope=mcp,mode=max
+      - name: Build the arti image
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: docker/arti/Dockerfile
+          load: true
+          tags: onion-researcher/arti:dev
+          cache-from: type=gha,scope=arti
+          cache-to: type=gha,scope=arti,mode=max
+      # The sandbox tests skip on a kernel without Landlock. Where the runner has it, a skip is a
+      # failure (ONION_REQUIRE_LANDLOCK_TEST=1). Where it does not, say so in the run: a skip is
+      # not a pass.
+      - name: Landlock on this runner
+        run: |
+          if grep -qw landlock /sys/kernel/security/lsm 2>/dev/null; then
+            echo "ONION_REQUIRE_LANDLOCK_TEST=1" >> "$GITHUB_ENV"
+            echo "Landlock is on in this kernel: the sandbox tests must run and pass."
+          else
+            echo "::warning title=Landlock tests SKIPPED::this runner kernel has no Landlock, so the sandbox tests do not run. This is not a pass."
+            echo "### Landlock sandbox tests SKIPPED: no Landlock on this runner" >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - run: make image-scan-run
+      - run: make test-seccomp
+
+  deny:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: EmbarkStudios/cargo-deny-action@bb119f768ea239e765aeaef5769558d4f21213aa # v2.1.5
+      # The fuzz crate has its own lockfile and a config that also allows NCSA (libfuzzer-sys).
+      - uses: EmbarkStudios/cargo-deny-action@bb119f768ea239e765aeaef5769558d4f21213aa # v2.1.5
+        with:
+          manifest-path: fuzz/Cargo.toml
+          arguments: --config fuzz/deny.toml
+
+  # Compiles every fuzz target on the pinned nightly (plan 24, task P7-3). It does not run them:
+  # the weekly fuzz workflow does that.
+  fuzz-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install pinned nightly
+        run: |
+          channel=$(sed -n 's/^channel = "\(.*\)"/\1/p' fuzz/rust-toolchain.toml)
+          rustup toolchain install "$channel" --profile minimal
+          echo "FUZZ_CHANNEL=$channel" >>"$GITHUB_ENV"
+      - name: Cache cargo-fuzz
+        id: cargo-fuzz
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cargo/bin/cargo-fuzz
+          key: cargo-fuzz-0.13.2-${{ env.FUZZ_CHANNEL }}
+      - name: Install cargo-fuzz
+        if: steps.cargo-fuzz.outputs.cache-hit != 'true'
+        run: cargo "+$FUZZ_CHANNEL" install --locked cargo-fuzz --version 0.13.2
+      - run: make fuzz-build

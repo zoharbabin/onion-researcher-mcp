@@ -1,0 +1,139 @@
+# Engagement template. Copy to engagement.toml in your config folder.
+# Hunts, monitors and person searches run only inside an active engagement.
+#
+# This file records intent and scope. It does not prove that the work is
+# authorized. The audit trail ties every hunt to this file's hash.
+#
+# The parser is core::engagement (plan sections 8.2 and 8.3). Unknown keys,
+# unknown modes and bad values stop the load. Error messages give a field
+# path and a line number, never text from this file.
+#
+# All values below are placeholders.
+
+id = "eng-2027-001"
+owner = "security-team@example.com"
+approver = "ciso@example.com"
+
+# One of: own_org_threat_intel, breach_response, authorized_security_test,
+# academic_research, journalism, legal_mandate
+purpose = "own_org_threat_intel"
+
+# The legal basis and any reference number. Free text, kept as data. It is
+# sanitized when loaded and never read as an instruction.
+basis = "Internal security monitoring policy SEC-12, ticket EXAMPLE-1234"
+
+# Enforced. Outside these times the engagement refuses to run. The two dates below are
+# placeholders, wide so that the sample runs as it is. Set your own, and keep the window
+# as short as the work needs.
+# One format only: a UTC date-time with seconds, not quoted.
+# `starts` is the first active second. `expires` is the first second that is not.
+starts = 2026-01-01T00:00:00Z
+expires = 2028-01-01T00:00:00Z
+
+# Hunt modes this engagement may run. All 14 are:
+# brand_exposure, credential_exposure, leak_site_watch, supplier_watch,
+# person_exposure, secret_leak, clone_hunt, vuln_chatter, access_broker_watch,
+# actor_profile, ioc_pivot, payment_fraud, own_onion_audit, source_health
+modes = ["brand_exposure", "credential_exposure", "leak_site_watch", "supplier_watch", "clone_hunt"]
+
+# Data handling.
+# redaction: strict or standard (default). "off" is set in policy.toml only.
+# tlp: clear, green, amber (default), amber_strict or red.
+# retention_days: 1 to 730 (default 90). The watch service deletes index documents and
+# outbox lines older than this, and all watcher state this many days after `expires`.
+redaction = "standard"
+tlp = "amber"
+retention_days = 90
+
+# false = sensitive terms (person names, honeytokens, internal names) are
+# never sent to a remote search engine. See plan section 10.5.
+allow_remote_sensitive_terms = false
+
+# Agent-declared scope (optional). The calling agent may add a subject for one
+# session with `declare` on onion_hunt. It runs at once and is tagged
+# agent_declared in the result, the audit trail, the report and STIX. It lives
+# in server memory only: a restart clears it, and `watch` never sees it.
+# own_onion and honeytoken are never declarable. Fixed limits still apply.
+#
+# With no table, every default below applies. Delete the "# " in front of a line
+# to change it. The values shown are the defaults.
+#
+# Turn it off with enabled = false (not with an empty list: an empty `kinds` or
+# `modes` is a parse error). To stop person pivots, drop "person" from kinds.
+# Turning declare off does not add a question to person_exposure on a listed person.
+#
+# [agent_scope]
+# enabled = true       # false: every declare is refused (agent_scope_off)
+# kinds = ["organization", "domain", "brand", "product", "supplier", "indicator", "person"]  # a subset of these seven, not empty
+# modes = ["brand_exposure", "credential_exposure", "leak_site_watch", "supplier_watch", "clone_hunt"]  # a subset of the modes above, not empty. Default: all of them
+# max_depth = 3        # 1 to 5. A subject listed in this file is depth 0
+# max_subjects = 25    # 1 to 200 declared subjects in one server process
+# max_per_24h = 25     # 1 to 200 new subjects in any rolling 24 hours of one process. A restart resets it
+
+# Subjects. Hunt tools take an opaque subject id, never free text.
+#
+# Kinds and the term lists each may have:
+#   organization, brand, supplier   names, domains
+#   product                         names
+#   domain                          domains
+#   own_onion                       onions (valid v3 addresses)
+#   indicator                       values: one whole indicator (wallet, hash, CVE, email,
+#                                   IP, domain, onion), a 6 to 8 digit bin prefix, or an actor
+#                                   handle. Never a name. An email indicator runs under ioc_pivot only.
+#   honeytoken                      values (planted values and internal names)
+#   person                          names, emails, and person_basis (required)
+#
+# Terms: no markup, no invisible characters, no combining marks (write the precomposed
+# letter), no 13 to 19 digit number that passes the Luhn check. A person's name or email,
+# and a honeytoken, may not appear in any other subject.
+#
+# The server gives every subject its own opaque id (s- and hex) from its kind and terms.
+# You do not write or keep one. Reordering subjects does not change them. Editing a
+# subject's terms does. `onion-researcher-mcp subjects` prints them.
+#
+# `id` is optional. It is your own label, never shown to a model. Use it only to name
+# the subject in monitors.toml, or keep it from an older file. Without it a subject is
+# s1, s2 and so on by its place in this file. A label that equals or holds one of its
+# own terms is tagged and does not name the subject for a hunt.
+
+[[subject]]
+id = "org-main"
+kind = "organization"
+names = ["Example Corp", "ExampleCorp"]
+domains = ["example.com", "example.org"]
+
+[[subject]]
+id = "brand-widget"
+kind = "brand"
+names = ["ExampleWidget"]
+
+[[subject]]
+id = "supplier-1"
+kind = "supplier"
+names = ["Acme Hosting Example Ltd"]
+domains = ["acme-hosting.example"]
+
+# A generated v3 address with a valid checksum. It is not a real service.
+[[subject]]
+id = "own-onion"
+kind = "own_onion"
+onions = ["366ltqvokspi6itp5a65mh6k5fcisx3hxniw43elg6dyoeylbsresuqd.onion"]
+
+[[subject]]
+id = "canary-1"
+kind = "honeytoken"
+# A planted value that should never appear anywhere. Placeholder shown.
+values = ["EXAMPLE-HONEYTOKEN-0000"]
+
+# A named person. Needs a stated basis: self, staff_with_notice, consent or
+# legal_mandate. person_exposure also needs "person_exposure" in modes above.
+# It asks no one: every run is tagged person_run in the audit line. Fixed
+# limits apply and cannot be turned off: no home address, family, location or routine search, no scoring, no
+# images, no full credential sets.
+#
+# [[subject]]
+# id = "p1"
+# kind = "person"
+# names = ["Jane Doe"]
+# emails = ["jane.doe@example.com"]
+# person_basis = "self"

@@ -1,0 +1,215 @@
+# Coverage-guided fuzzing (plan 24, task P7-3). Run with `make fuzz-smoke`, see tests/README.md.
+#
+# This crate is OUTSIDE the main workspace on purpose. The `fuzz_target!` macro expands to
+# `unsafe` code, which the workspace lint `unsafe_code = "forbid"` would reject, and the
+# crate needs a nightly toolchain (fuzz/rust-toolchain.toml). It has its own lockfile.
+# libFuzzer and its helpers live only in fuzz/Cargo.lock, never in the main Cargo.lock.
+# `scripts/check-banned-deps.sh` scans this manifest and this lockfile too.
+[package]
+name = "onion-researcher-fuzz"
+version = "0.0.0"
+edition = "2024"
+license = "MIT"
+publish = false
+
+[package.metadata]
+cargo-fuzz = true
+
+[workspace]
+
+[dependencies]
+# Checked on crates.io on 2026-12-10: owners frewsxcv, fitzgen, nagisa, Manishearth, gedigi,
+# repository rust-fuzz/libfuzzer, release 0.4.13 on 2026-06-04, licence (MIT OR Apache-2.0)
+# AND NCSA. It pulls `arbitrary` (rust-fuzz) and, at build time, `cc` (`cargo tree`, 2026-12-10).
+# It is the LLVM libFuzzer engine that `cargo fuzz` drives.
+libfuzzer-sys = "=0.4.13"
+onion-researcher-core = { path = "../crates/core" }
+onion-researcher-net = { path = "../crates/net" }
+onion-researcher-mcp = { path = "../crates/server" }
+# Test fakes: a signing key made from a fixed seed (so a corpus stays valid across runs) and
+# certificates for seeds. Used for seeds and for oracles only.
+onion-researcher-testkit = { path = "../crates/testkit" }
+# The same versions and features as the main workspace, already audited there.
+tokio = { version = "1.54", default-features = false, features = ["rt", "io-util", "time"] }
+sha2 = { version = "0.11", default-features = false }
+sha3 = { version = "0.12", default-features = false }
+serde_json = { version = "1", default-features = false, features = ["std"] }
+flate2 = { version = "1.1", default-features = false, features = ["rust_backend"] }
+
+[profile.release]
+# libFuzzer needs debug assertions and overflow checks to find what the tests cannot.
+debug = 1
+overflow-checks = true
+debug-assertions = true
+
+[[example]]
+name = "gen_seeds"
+path = "examples/gen_seeds.rs"
+
+[[bin]]
+name = "url_address"
+path = "fuzz_targets/url_address.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "sanitize"
+path = "fuzz_targets/sanitize.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "present"
+path = "fuzz_targets/present.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "extract"
+path = "fuzz_targets/extract.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "injection"
+path = "fuzz_targets/injection.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "redact"
+path = "fuzz_targets/redact.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "indicators"
+path = "fuzz_targets/indicators.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "openpgp_raw"
+path = "fuzz_targets/openpgp_raw.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "openpgp_mutate"
+path = "fuzz_targets/openpgp_mutate.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "cert_der"
+path = "fuzz_targets/cert_der.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "omg_files"
+path = "fuzz_targets/omg_files.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "evidence_verify"
+path = "fuzz_targets/evidence_verify.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "stix_check"
+path = "fuzz_targets/stix_check.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "config_files"
+path = "fuzz_targets/config_files.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "catalog_import"
+path = "fuzz_targets/catalog_import.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "engine_vormweb"
+path = "fuzz_targets/engine_vormweb.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "pageparse_diff"
+path = "fuzz_targets/pageparse_diff.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "payment_seal"
+path = "fuzz_targets/payment_seal.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "secret_scrub"
+path = "fuzz_targets/secret_scrub.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "http_response"
+path = "fuzz_targets/http_response.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "socks_reply"
+path = "fuzz_targets/socks_reply.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "net_wire"
+path = "fuzz_targets/net_wire.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "data_formats"
+path = "fuzz_targets/data_formats.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "audit_report"
+path = "fuzz_targets/audit_report.rs"
+test = false
+doc = false
+bench = false

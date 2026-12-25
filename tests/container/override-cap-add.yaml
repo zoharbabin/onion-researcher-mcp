@@ -1,0 +1,5 @@
+# Control removed: a capability is added back (NET_RAW). The user stays non-root,
+# so CapEff is still 0 and only the bounding set shows it. Expect: no_capabilities fails.
+services:
+  mcp:
+    cap_add: [NET_RAW]

@@ -1,0 +1,2 @@
+# One address or URL per line. Check it against https://onion.torproject.org/ before use.
+2gzyxa5ihm7nsggfxnu52rck2vv4rvmdlkiu3zzui5du4xyclen53wid.onion

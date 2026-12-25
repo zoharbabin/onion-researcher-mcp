@@ -1,0 +1,12 @@
+# Known-false case for the log scan (negative.sh): Arti logs at debug level
+# with sensitive information on. Its log must then name the onion service.
+# Same SOCKS address as net.yaml, which `command` here replaces.
+services:
+  arti:
+    command:
+      - "-o"
+      - 'proxy.socks_listen="10.199.77.2:9150"'
+      - "-o"
+      - 'logging.console="debug"'
+      - "-o"
+      - "logging.log_sensitive_information=true"

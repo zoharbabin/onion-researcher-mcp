@@ -1,0 +1,11 @@
+# Files the mcp image may hold (checked by scripts/check-image.py, `make image-scan`).
+# The image is one static binary on scratch. It holds no denylist: the operator fetches it.
+# `exec` lines may be programs. A `static-pie` line may be a program too, and the scan fails if the
+# file is not a position-independent executable (ELF type DYN) or has a program interpreter.
+# All other lines must be plain data files.
+static-pie onion-researcher-mcp
+# The crate list in the program, which the SBOM scanner reads.
+crate-list onion-researcher-mcp
+# Licence texts of what is compiled in (docker/licenses/collect.sh).
+required licenses/THIRD-PARTY.txt
+required licenses/rust-std-COPYRIGHT.html

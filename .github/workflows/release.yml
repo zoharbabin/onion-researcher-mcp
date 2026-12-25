@@ -1,0 +1,207 @@
+name: release
+
+# A tag `vX.Y.Z` on a commit of main builds both images on native amd64 and
+# arm64 runners, merges them into one multi-arch image per service, signs the
+# result, and publishes a release. A tag on any other commit fails. The tag
+# itself is not checked for a signature. Run by hand (workflow_dispatch) with
+# dry_run=true to build without pushing.
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Build only. No push, no signing, no release."
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+env:
+  REGISTRY: ghcr.io/${{ github.repository_owner }}
+  DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    outputs:
+      epoch: ${{ steps.epoch.outputs.epoch }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Tag commit must be on main
+        if: github.event_name == 'push'
+        run: git merge-base --is-ancestor HEAD origin/main || { echo "the tag commit is not on main" >&2; exit 1; }
+      - name: Build epoch (commit time)
+        id: epoch
+        run: |
+          epoch=$(git log -1 --format=%ct)
+          test -n "$epoch" || { echo "ONION_BUILD_EPOCH is empty" >&2; exit 1; }
+          echo "epoch=$epoch" >> "$GITHUB_OUTPUT"
+      - name: Tag must have a notes file
+        if: env.DRY_RUN != 'true'
+        run: |
+          test -s "docs/releases/${GITHUB_REF_NAME}.md" || { echo "missing docs/releases/${GITHUB_REF_NAME}.md" >&2; exit 1; }
+          scripts/check-release-notes.sh "docs/releases/${GITHUB_REF_NAME}.md"
+
+  build:
+    needs: prepare
+    runs-on: ${{ matrix.runner }}
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          - { service: mcp, context: ., file: docker/mcp/Dockerfile, platform: linux/amd64, arch: amd64, runner: ubuntu-24.04 }
+          - { service: mcp, context: ., file: docker/mcp/Dockerfile, platform: linux/arm64, arch: arm64, runner: ubuntu-24.04-arm }
+          - { service: arti, context: ., file: docker/arti/Dockerfile, platform: linux/amd64, arch: amd64, runner: ubuntu-24.04 }
+          - { service: arti, context: ., file: docker/arti/Dockerfile, platform: linux/arm64, arch: arm64, runner: ubuntu-24.04-arm }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        if: env.DRY_RUN != 'true'
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Build
+        id: build
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: ${{ matrix.context }}
+          file: ${{ matrix.file }}
+          platforms: ${{ matrix.platform }}
+          build-args: ${{ matrix.service == 'mcp' && format('ONION_BUILD_EPOCH={0}', needs.prepare.outputs.epoch) || '' }}
+          sbom: true
+          provenance: mode=max
+          outputs: type=image,name=${{ env.REGISTRY }}/onion-researcher-${{ matrix.service }},push-by-digest=true,name-canonical=true,push=${{ env.DRY_RUN != 'true' }}
+      - name: Save digest
+        if: env.DRY_RUN != 'true'
+        run: |
+          mkdir -p "$RUNNER_TEMP/digests"
+          digest="${{ steps.build.outputs.digest }}"
+          touch "$RUNNER_TEMP/digests/${digest#sha256:}"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: env.DRY_RUN != 'true'
+        with:
+          name: digests-${{ matrix.service }}-${{ matrix.arch }}
+          path: ${{ runner.temp }}/digests/*
+          if-no-files-found: error
+          retention-days: 1
+
+  merge:
+    needs: [prepare, build]
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+      id-token: write # keyless signing
+    outputs:
+      digest_mcp: ${{ steps.mcp.outputs.digest }}
+      digest_arti: ${{ steps.arti.outputs.digest }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: digests-*
+          path: ${{ runner.temp }}/digests
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+      - name: Merge mcp
+        id: mcp
+        run: .github/scripts/merge-image.sh mcp
+        env:
+          DIGEST_DIR: ${{ runner.temp }}/digests
+      - name: Merge arti
+        id: arti
+        run: .github/scripts/merge-image.sh arti
+        env:
+          DIGEST_DIR: ${{ runner.temp }}/digests
+
+  publish:
+    needs: [prepare, merge]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # create the release
+      id-token: write # keyless signing of the release files
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+      - name: Release compose file (write and sign)
+        run: |
+          python3 -I scripts/release-compose.py \
+            --registry "$REGISTRY" \
+            --mcp "${{ needs.merge.outputs.digest_mcp }}" \
+            --arti "${{ needs.merge.outputs.digest_arti }}" \
+            --epoch "${{ needs.prepare.outputs.epoch }}" > compose.release.yaml
+          cosign sign-blob --yes --bundle compose.release.yaml.sigstore.json compose.release.yaml
+      - name: Seccomp profiles (copy and sign)
+        run: |
+          # Flat names next to compose.release.yaml, which points at them.
+          cp docker/seccomp/mcp.json seccomp-mcp.json
+          cp docker/seccomp/arti.json seccomp-arti.json
+          cp docker/seccomp/watch.json seccomp-watch.json
+          cp docker/seccomp/net.json seccomp-net.json
+          for f in seccomp-mcp.json seccomp-arti.json seccomp-watch.json seccomp-net.json; do
+            cosign sign-blob --yes --bundle "$f.sigstore.json" "$f"
+          done
+      - name: Denylist setup scripts (copy and sign)
+        run: |
+          # Side by side next to compose.release.yaml: setup.sh then fills ./config there.
+          cp scripts/setup.sh scripts/fetch-denylist.sh examples/policy.example.toml .
+          for f in setup.sh fetch-denylist.sh policy.example.toml; do
+            cosign sign-blob --yes --bundle "$f.sigstore.json" "$f"
+          done
+      - name: Release notes
+        run: |
+          {
+            # Links in the notes file are relative to docs/releases. A release page needs full ones.
+            base="https://github.com/${GITHUB_REPOSITORY}/blob/${GITHUB_REF_NAME}"
+            sed -e "s#](\.\./\.\./#](${base}/#g" -e "s#](\.\./#](${base}/docs/#g" "docs/releases/${GITHUB_REF_NAME}.md"
+            printf '\n## Set up the abuse denylist\n\nThe images hold no denylist. Put `setup.sh`, `fetch-denylist.sh` and `policy.example.toml` next to `compose.release.yaml`, then run:\n\n```bash\nbash setup.sh\n```\n\nIt fills `./config`: a `strict` `policy.toml` when there is none, and the list from Ahmia (one clearnet HTTPS request). If the download is blocked, save the list in a browser and run `bash setup.sh --from <file>`.\n'
+            printf '\n## Verify\n\n'
+            printf '| Item | Value |\n|---|---|\n'
+            printf '| mcp image | `%s/onion-researcher-mcp@%s` |\n' "$REGISTRY" "${{ needs.merge.outputs.digest_mcp }}"
+            printf '| arti image | `%s/onion-researcher-arti@%s` |\n' "$REGISTRY" "${{ needs.merge.outputs.digest_arti }}"
+            printf '| tool manifest sha256 | `%s` |\n' "$(tr -d '[:space:]' < crates/server/manifest.sha256)"
+            printf '| compose.release.yaml sha256 | `%s` |\n' "$(sha256sum compose.release.yaml | cut -d' ' -f1)"
+            printf '| seccomp-mcp.json sha256 | `%s` |\n' "$(sha256sum seccomp-mcp.json | cut -d' ' -f1)"
+            printf '| seccomp-arti.json sha256 | `%s` |\n' "$(sha256sum seccomp-arti.json | cut -d' ' -f1)"
+            printf '| seccomp-watch.json sha256 | `%s` |\n' "$(sha256sum seccomp-watch.json | cut -d' ' -f1)"
+            printf '| seccomp-net.json sha256 | `%s` |\n' "$(sha256sum seccomp-net.json | cut -d' ' -f1)"
+            printf '| setup.sh sha256 | `%s` |\n' "$(sha256sum setup.sh | cut -d' ' -f1)"
+            printf '| fetch-denylist.sh sha256 | `%s` |\n' "$(sha256sum fetch-denylist.sh | cut -d' ' -f1)"
+            printf '| policy.example.toml sha256 | `%s` |\n' "$(sha256sum policy.example.toml | cut -d' ' -f1)"
+            printf '| watch and net service image | the mcp image above (one image, three services) |\n'
+            printf '\nOnly `release.yml` of this repository, run for the tag `%s`, passes these checks.\n' "$GITHUB_REF_NAME"
+            printf '\n```bash\nfor img in %s/onion-researcher-mcp@%s \\\n           %s/onion-researcher-arti@%s; do\n  cosign verify "$img" \\\n    --certificate-identity "https://github.com/%s/.github/workflows/release.yml@refs/tags/%s" \\\n    --certificate-oidc-issuer https://token.actions.githubusercontent.com\ndone\n```\n' \
+              "$REGISTRY" "${{ needs.merge.outputs.digest_mcp }}" "$REGISTRY" "${{ needs.merge.outputs.digest_arti }}" \
+              "${{ github.repository }}" "$GITHUB_REF_NAME"
+            printf '\nThe compose file, the seccomp profiles and the setup files are signed too. Check them before you use them. Keep each file next to its `.sigstore.json` bundle:\n\n```bash\nfor f in compose.release.yaml seccomp-mcp.json seccomp-arti.json seccomp-watch.json seccomp-net.json setup.sh fetch-denylist.sh policy.example.toml; do\n  cosign verify-blob "$f" --bundle "$f.sigstore.json" \\\n    --certificate-identity "https://github.com/%s/.github/workflows/release.yml@refs/tags/%s" \\\n    --certificate-oidc-issuer https://token.actions.githubusercontent.com\ndone\n```\n' "${{ github.repository }}" "$GITHUB_REF_NAME"
+          } > notes.md
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          pre=""
+          case "$GITHUB_REF_NAME" in v0.*) pre="--prerelease" ;; esac
+          gh release create "$GITHUB_REF_NAME" $pre compose.release.yaml compose.release.yaml.sigstore.json seccomp-mcp.json seccomp-arti.json seccomp-watch.json seccomp-net.json seccomp-mcp.json.sigstore.json seccomp-arti.json.sigstore.json seccomp-watch.json.sigstore.json seccomp-net.json.sigstore.json setup.sh fetch-denylist.sh policy.example.toml setup.sh.sigstore.json fetch-denylist.sh.sigstore.json policy.example.toml.sigstore.json --title "$GITHUB_REF_NAME" --notes-file notes.md --verify-tag

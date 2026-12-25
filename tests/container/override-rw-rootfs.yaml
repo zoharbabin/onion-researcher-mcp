@@ -1,0 +1,4 @@
+# Control removed: writable root file system. Expect: read_only_root fails.
+services:
+  mcp:
+    read_only: false

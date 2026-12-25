@@ -1,0 +1,19 @@
+{
+  "name": "onion-researcher",
+  "version": "0.17.0",
+  "description": "Search, read, verify and monitor public .onion pages through Arti, with prompt-injection guards and an audit trail. Runs only in Docker.",
+  "homepage": "https://github.com/zoharbabin/onion-researcher-mcp",
+  "repository": "https://github.com/zoharbabin/onion-researcher-mcp",
+  "license": "MIT",
+  "agents": ["./agents/onion-analyst.md"],
+  "mcpServers": {
+    "onion-researcher": {
+      "type": "stdio",
+      "command": "sh",
+      "args": [
+        "-c",
+        "ONION_CONFIG_HOST_DIR=\"${ONION_CONFIG_HOST_DIR:-$HOME/.config/onion-researcher}\" exec sh \"$CLAUDE_PLUGIN_ROOT/scripts/save-audit.sh\" docker compose --project-directory \"$CLAUDE_PLUGIN_ROOT\" -f \"$CLAUDE_PLUGIN_ROOT/compose.yaml\" run --rm -T mcp"
+      ]
+    }
+  }
+}

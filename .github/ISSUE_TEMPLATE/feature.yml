@@ -1,0 +1,13 @@
+name: Idea
+description: A new feature or a design change. The owner decides on design changes.
+labels: [enhancement]
+body:
+  - type: textarea
+    attributes:
+      label: Problem
+      description: What you cannot do today. No onion addresses or watch terms.
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Proposal

@@ -1,0 +1,20 @@
+# Sample catalogs. Copy this folder to catalogs/ in your config folder, then start a new session.
+# A catalog gives search and hunt candidates. It never lets onion_fetch reach a host:
+# policy.toml does that. A test loads these files.
+#
+# `file` is a file name in this folder. `format` is markdown, csv, list or html.
+# `category` (or a `category` column) picks which hunt modes read a host.
+# See docs/how-to/hunt.md.
+
+[[catalog]]
+file = "official.txt"
+format = "list"
+source = "Sample official sites"
+license = "Public address of the Tor Project website"
+category = "official"
+
+[[catalog]]
+file = "sample-sites.csv"
+format = "csv"
+source = "Sample placeholder sites"
+license = "Synthetic. Replace with your own list."

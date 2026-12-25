@@ -1,0 +1,31 @@
+# Opt-in gVisor profile. Use it as an override on a Linux host that has the `runsc-uds` runtime
+# (gVisor registered with `--host-uds=open`):
+#
+#   docker compose -f compose.yaml -f compose.gvisor.yaml up -d arti net
+#   docker compose -f compose.yaml -f compose.gvisor.yaml run --rm -T mcp
+#
+# What it changes:
+#   - `mcp` and `watch` run under `runsc-uds` (gVisor). A user-space kernel sits between the code that
+#     parses hostile pages and the host kernel.
+#   - `net` and `arti` stay on the default runtime. `net` makes the socket file that `mcp` and `watch`
+#     connect to, and gVisor lets a sandbox open an existing socket file on a mount only when `runsc`
+#     runs with `--host-uds=open`. The flag is set on a runtime of its own, `runsc-uds` (`runtimeArgs` in the
+#     daemon's daemon.json), so the plain `runsc` runtime of the host stays as it is. The flag lets a
+#     sandboxed process open host unix sockets, so no other mount of `mcp` and `watch` may hold a socket. Arti refuses to
+#     start under gVisor: its process hardening cannot check for a tracer (plans/STATUS.md, "Blockers").
+# Everything else is as in compose.yaml: non-root, read-only, no capabilities, no-new-privileges,
+# the seccomp allowlists (gVisor applies them), the networks, no ports.
+# `scripts/check-compose.py` checks this file merged with compose.yaml, with the same rules.
+#
+# Not for Docker Desktop: it has only `runc`.
+# See docs/how-to/gvisor-and-rootless.md, for the install steps.
+#
+# Do not add `privileged`, `network_mode`, `ports`, a mount, a capability or a network here. The
+# merged file would fail the compose check. The override may set `runtime` of `mcp` and `watch`
+# and nothing else.
+services:
+  mcp:
+    runtime: runsc-uds
+  watch:
+    runtime: runsc-uds
+

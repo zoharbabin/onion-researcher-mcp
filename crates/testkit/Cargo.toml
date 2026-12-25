@@ -1,0 +1,21 @@
+[package]
+name = "onion-researcher-testkit"
+description = "Test fakes for onion-researcher-mcp. A dev-dependency only."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+tokio = { workspace = true, features = ["rt", "net", "io-util", "time", "sync"] }
+
+rustls = { workspace = true }
+tokio-rustls = { workspace = true }
+rcgen = { workspace = true }
+# Test keys and signatures for the OpenPGP checks. The crate is already in the tree.
+aws-lc-rs = { workspace = true }
+
+[lints]
+workspace = true

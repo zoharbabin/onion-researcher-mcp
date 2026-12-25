@@ -1,0 +1,6 @@
+# Known-false case: changes nothing that matters. tests/container/negative.sh
+# requires the refusal check to FAIL with this file, because the server serves.
+services:
+  mcp:
+    labels:
+      onion-researcher.test: "noop"

@@ -1,0 +1,9 @@
+# syntax=docker/dockerfile:1
+# Throwaway image for tests/seccomp/record.sh. It holds strace and nothing of
+# the product. It is never published and never part of `docker compose`.
+FROM debian:bookworm-slim@sha256:e67eeead736ff7bbe258ef088bff683635c561b1fcfefad0806c1df4ab49ce0e
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends strace procps python3 libstdc++6 openssl \
+ && rm -rf /var/lib/apt/lists/* \
+ && echo 'nonroot:x:65532:65532:nonroot:/home/nonroot:/usr/sbin/nologin' >> /etc/passwd \
+ && echo 'nonroot:x:65532:' >> /etc/group

@@ -1,0 +1,7 @@
+# Known-bad case: the server container is not cut off and sits on the egress network.
+# tests/leak/negative.sh requires run.sh to FAIL with this override.
+services:
+  mcp:
+    network_mode: !reset null
+    networks:
+      tor-ext: {}

@@ -1,0 +1,7 @@
+# Control removed: the server is not cut off any more. It leaves `network_mode: none` and sits on the
+# network with a route out. Expect: no_default_route fails.
+services:
+  mcp:
+    network_mode: !reset null
+    networks:
+      tor-ext: {}

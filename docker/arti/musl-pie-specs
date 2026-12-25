@@ -1,0 +1,31 @@
+#!/bin/sh
+# Writes the gcc specs file that docker/arti/musl-pie-gcc uses.
+# Usage: musl-pie-specs <self-contained dir of the rust musl target> <output file>
+#
+# It starts from the specs of Debian's musl-gcc and changes three things:
+#   - the start files (rcrt1.o, crti.o, crtn.o) come from the self-contained dir of the Rust
+#     target, the same dir that holds the libc.a rustc links. So the start files and the libc
+#     are one musl version, and the build does not depend on the text of the Debian package.
+#     Debian's musl-gcc names Scrt1.o, which is not the start file of a static-pie executable.
+#   - the fixed dynamic linker is dropped (a static-pie executable has none)
+#   - gcc's own flags for -static-pie come back (the stock specs replace them)
+# It fails loudly when the dir lacks a start file or a change did not happen.
+set -eu
+sc=$1
+out=$2
+musl_lib="/usr/lib/$(uname -m)-linux-musl"
+for f in rcrt1.o crti.o crtn.o libc.a; do
+  [ -f "$sc/$f" ] || { echo "musl-pie-specs: $sc/$f is missing" >&2; exit 1; }
+done
+sed -e "s#${musl_lib}/Scrt1.o#${sc}/rcrt1.o#" \
+    -e "s#${musl_lib}/crti.o#${sc}/crti.o#" \
+    -e "s#${musl_lib}/crtn.o#${sc}/crtn.o#" \
+    -e 's#-dynamic-linker [^ ]* ##' \
+    -e 's#^-nostdlib #-nostdlib %{static-pie:-static -pie --no-dynamic-linker -z text} #' \
+    "${musl_lib}/musl-gcc.specs" > "$out"
+grep -Fq "${sc}/rcrt1.o" "$out"
+grep -Fq "${sc}/crti.o" "$out"
+grep -Fq "${sc}/crtn.o" "$out"
+grep -Fq 'static-pie' "$out"
+! grep -Fq 'dynamic-linker' "$out"
+! grep -Eq "${musl_lib}/(Scrt1|rcrt1|crti|crtn)\.o" "$out"

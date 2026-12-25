@@ -1,0 +1,15 @@
+# Advisory policy for the dependency tree of Arti (docker/arti/Cargo.lock). Read by the workflow
+# .github/workflows/advisories.yml. The workspace has its own config in ../../deny.toml.
+# Each ignore needs a reason that was checked. Check the reasons again when ARTI_VERSION moves.
+
+[graph]
+targets = ["x86_64-unknown-linux-musl", "aarch64-unknown-linux-musl"]
+
+[advisories]
+version = 2
+yanked = "deny"
+ignore = [
+    { id = "RUSTSEC-2023-0071", reason = "rsa timing attack, no fixed release we can use. It needs RSA private-key operations. None runs in this client build: no RSA decryption exists in tor-llcrypto, the RSA signing functions serve directory authorities and relays (callers are tests, or the `relay` feature of tor-proto, which is off). The client verifies signatures only." },
+    { id = "RUSTSEC-2024-0436", reason = "paste is unmaintained, no vulnerability. A proc macro: it runs at build time only and is not in the binary." },
+    { id = "RUSTSEC-2026-0542", reason = "humantime is unmaintained, no vulnerability. Arti parses its own config durations and formats times with it. No parse of network data was found." },
+]

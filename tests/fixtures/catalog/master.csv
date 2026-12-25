@@ -1,0 +1,14 @@
+category,flaky,site_name,onion_url,onion_name,proof_url,comment
+Search Engines,,Example Search,http://3x6chcyuwq3lqs6cbc46ilulmsr5vb4c2olqp4dzozrjvk6peb2zt6ad.onion/,example search,https://example.invalid/proof,"first row, with a comma"
+Forums,1,"Example ""Quoted"" Forum",http://fdog3efp75sbekgmjecnk4y2c2l46yjet7oofe7gzylgw2mdzphqhxqd.onion/forum?id=1,,,"comment with a
+line break and FIXTURE-SECRET-0011"
+Forums,,,http://mydl5j6c6alnkpqeel2dbjzy2dmauxqrqkivdhp4hkerdd63utfgx7id.onion/,Fallback Name,,
+Markets & Vendors,,Example Market,hewa53gv5juzvu5t7hjjtpst6au5cmmli36reu4ogwx3fu7hq7cbreqd.onion:80,,,FIXTURE-SECRET-0012
+Search Engines,,Example Search Again,http://3x6chcyuwq3lqs6cbc46ilulmsr5vb4c2olqp4dzozrjvk6peb2zt6ad.onion/,,,
+Misc,,Clearnet Row,https://www.example.com/,,,
+Misc,,Old V2 Row,abcdefghijklmnop.onion,,,
+Misc,,Bad Checksum Row,http://gzf5wt6txmp5p4pxlsqaodk65fxoev7uklmwpm6xqyxks5s2nksbm7id.onion/,,,
+Misc,,Userinfo Row,http://admin@o47rree2thvwoy73x7i4mbve2xp2uzdci5iq6vgqqllqiaimikamxjid.onion/,,,
+Misc,,,,,,missing address
+Misc,,"ControlName",http://je6a7nxxoeymbigjq7plfb62y7lenpsc6vaxdqnh4qx7phxwpps5vuid.onion/,,,
+Misc,,Extra Columns,http://njdo4vhsrd56fcteeemngpaoxvhg4oezr2v4op2q6r6rglvs4vwnnhqd.onion/,,,,extra one,extra two,FIXTURE-SECRET-0014

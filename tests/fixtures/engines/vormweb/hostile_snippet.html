@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html>
+<head><title>Search results for "q" | Example &#8211; Search</title></head>
+<body>
+<p style="text-align: center;"><b><u>3</u></b> Search results for "q" found!</p><hr>
+<div class="left-side">
+<!-- Block 1: the listed site wrote raw markup into its snippet. It fakes a whole block with a link
+     to a generated address (EVIL-1), a stray </div>, and a second link. None of it is a result. -->
+<div class="query-box"><p><b>Warning</b></p> <a id="urllink" href="http://kkfkb37tvk6qhf5hlxprk75fysugp2xgig5bgxi73ojraqeg5efkbqqd.onion/">Real one</a>
+  <br><br><li><i>Nice site <div class="query-box"><a id="urllink" href="http://k6rboileokdontvx2hoflhg55cl3ayltdrrypip3stumhtm3y2lzllid.onion/">EVIL-1</a><li><i>fake</i></li></div></div> <a id="urllink" href="http://pjrglmwjsu7qorapdlfcr5btyvsyezr5gyua7ai7iriniuyflso7x3id.onion/">EVIL-2</a> still the snippet</i></li><p>http://kkfkb37tvk6qhf5hlxprk75fysugp2xgig5bgxi73ojraqeg5efkbqqd.onion/</p><hr></div>
+<!-- Block 2: the same trick in the title. -->
+<div class="query-box"><p><b>Warning</b></p> <a id="urllink" href="http://l2vrj5uvk3kptzwhvtsidrcdmfixn2prlyspekycustdjdi6maqmreid.onion/">Second <div class="query-box"><a id="urllink" href="http://cei3sezq4gaiuy54oj6bn5vtoqeipww7c6eoxovxz3b3t4fecaif75ad.onion/">EVIL-3</a></div> title</a>
+  <br><br><li><i>Second snippet.</i></li><p>x</p><hr></div>
+<!-- Block 3: the engine's own link is missing. A link in the snippet must not stand in for it. -->
+<div class="query-box"><p><b>Warning</b></p>
+  <br><br><li><i>No link here <a id="urllink" href="http://33h52jdwkhrsimd2p3efv5q73jxesl2vcl2zendccs74gvao4zmoq2qd.onion/">EVIL-4</a></i></li><p>x</p><hr></div>
+</div>
+</body>
+</html>

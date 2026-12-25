@@ -1,0 +1,12 @@
+{
+  "name": "onion-researcher",
+  "description": "Search, read, verify and monitor public .onion pages through Arti. Runs only in Docker.",
+  "owner": { "name": "Zohar Babin" },
+  "plugins": [
+    {
+      "name": "onion-researcher",
+      "source": "./",
+      "description": "Search, read, verify and monitor public .onion pages through Arti."
+    }
+  ]
+}
