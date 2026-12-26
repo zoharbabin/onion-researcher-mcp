@@ -127,7 +127,7 @@ fn workflow() -> String {
         "\n",
         "An engagement is the operator's scope for hunts and monitors: what may be hunted, and from when to when. onion_status shows engagement.validity (active, not_started or expired) and expires_in_secs. Hunts and monitors run only while it is active.\n",
         "\n",
-        "When the warning engagement_expires_soon shows, tell the person how many days are left. No tool can renew an engagement. The operator sets a later expires in engagement.toml in the config folder and starts a new session. Subject ids stay the same.\n",
+        "When the warning engagement_expires_soon shows, tell the person how many days are left. No tool can renew an engagement. The operator sets a later expires in engagement.toml in the config folder and starts a new session. With a state key file, subject ids stay the same.\n",
         "\n",
         "## Which tool\n",
         "\n",

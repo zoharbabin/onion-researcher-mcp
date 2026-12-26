@@ -30,7 +30,7 @@ Copy [`examples/engagement.example.toml`](../../examples/engagement.example.toml
 
 ## Renew an engagement
 
-An engagement ends at `expires`. Hunts, monitors and person searches then stop. `onion_status` warns with `engagement_expires_soon` when fewer than 14 days are left. No tool and no agent can extend it.
+An engagement ends at `expires`. Hunts, monitors, `onion_monitor_findings` and the local index then stop. The protected-term checks stay on. `onion_status` warns with `engagement_expires_soon` when fewer than 14 days are left. No tool and no agent can extend it.
 
 1. Check that the work is still authorized.
 2. Set a later `expires` in `engagement.toml` in your config folder. For the plugin that is `~/.config/onion-researcher/`. Update `basis` and `approver` if they changed.
@@ -38,9 +38,9 @@ An engagement ends at `expires`. Hunts, monitors and person searches then stop. 
 
 | After a renewal | |
 |---|---|
-| Subject ids, `monitors.toml`, watcher data | Unchanged, as long as you keep the engagement `id`, the terms and `state.key` |
+| Subject ids, `monitors.toml` | Unchanged, as long as you keep the engagement `id`, the terms and `state.key` |
 | File hash in the audit trail | New, so a report shows which version of the file a hunt ran under |
-| Watcher data | Kept. It is deleted `retention_days` after the new `expires`. |
+| Watcher data | Not all of it may be left. Index pages and outbox lines older than `retention_days` are deleted whatever `expires` says. If you renew more than `retention_days` after the old `expires`, a running watcher may have deleted everything ([retention](monitors.md#retention)). |
 
 ## Subjects
 
