@@ -28,6 +28,20 @@ Copy [`examples/engagement.example.toml`](../../examples/engagement.example.toml
 | Card numbers | A term with 13 to 19 digits in a row (spaces and hyphens allowed between them) that pass the Luhn check is refused (`engagement_card_number`), in every field. A random 13 to 19 digit string passes about one time in ten, so a long digit-only value may be refused by chance. An indicator value that is a hash, a key fingerprint or a wallet address (Ethereum, Bitcoin, Monero, PGP, MD5, SHA-1, SHA-256) is exempt: a digit run inside such a value is no card number. |
 | Duplicates | The same term twice in one kind of subject is an error, lower case and with white space collapsed. A term of a `person` or `honeytoken` subject may not appear in any other subject (`engagement_duplicate_term`). |
 
+## Renew an engagement
+
+An engagement ends at `expires`. Hunts, monitors and person searches then stop. `onion_status` warns with `engagement_expires_soon` when fewer than 14 days are left. No tool and no agent can extend it.
+
+1. Check that the work is still authorized.
+2. Set a later `expires` in `engagement.toml` in your config folder. For the plugin that is `~/.config/onion-researcher/`. Update `basis` and `approver` if they changed.
+3. Start a new session. The file is read once at start. Restart a running watcher too.
+
+| After a renewal | |
+|---|---|
+| Subject ids, `monitors.toml`, watcher data | Unchanged, as long as you keep the engagement `id`, the terms and `state.key` |
+| File hash in the audit trail | New, so a report shows which version of the file a hunt ran under |
+| Watcher data | Kept. It is deleted `retention_days` after the new `expires`. |
+
 ## Subjects
 
 | Kind | Term lists |

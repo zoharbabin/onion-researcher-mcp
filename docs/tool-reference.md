@@ -63,7 +63,7 @@ It reports `engagement`: the state of engagement.toml (absent, loaded, or invali
 Subject ids:
 
 - A subject id is the value that `onion_hunt` takes as `subject_id`. It is opaque: `s-` and 10 hex characters, assigned by the server from a keyed hash of the kind and the terms. It does not change when subjects are reordered or added, and changes when the terms of that subject change.
-- `warnings` holds fixed codes about the ids: `subject_ids_change_on_restart` (no readable state key file, so the key is random for this start and the ids change at the next start) and `subject_label_like_term` (a label of the file equals or holds a term of its subject, and that label does not name a subject for a hunt). No label from the file is shown.
+- `warnings` holds fixed codes. `engagement_expires_soon`: fewer than 14 days are left (see [Renew](reference/engagement.md#renew-an-engagement)). About the ids: `subject_ids_change_on_restart` (no readable state key file, so the key is random for this start and the ids change at the next start) and `subject_label_like_term` (a label of the file equals or holds a term of its subject, and that label does not name a subject for a hunt). No label from the file is shown.
 - The listing is the scope check of the hunt and nothing more: a mode in it can still end in `subject_has_no_matchable_term`, `term_not_matchable` or `no_organization_subject`, and `person_exposure` has no prompt: every run is tagged `person_run`.
 - Never a term, a name, an owner, an approver or the basis text.
 

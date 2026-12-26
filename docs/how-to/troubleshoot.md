@@ -72,7 +72,7 @@ Every failed result has a `reason` and a `next_step`. The full list is the resou
 | `refused_outbound_secret` / `protected_term` | The query or URL holds a name or secret of your engagement. This is on purpose. |
 | `approval_required` / `no_elicitation`, `elicitation_timeout` | Add the host to `policy.toml` |
 | `refused_scope` / `no_engagement`, `engagement_invalid` | [Add or fix `engagement.toml`](hunt.md). `onion_status` shows `engagement.error`. |
-| `refused_scope` / `engagement_not_started`, `engagement_expired` | Fix `starts` and `expires` |
+| `refused_scope` / `engagement_not_started`, `engagement_expired` | [Renew the engagement](../reference/engagement.md#renew-an-engagement), then start a new session |
 | `refused_scope` / `unknown_subject`, `mode_not_allowed` | Use ids and modes from `onion_status` |
 | `could_not_look` from a hunt | [Allow the catalog hosts](hunt.md) |
 | Warning `call_deadline_reached` from a hunt | Run the hunt again. One call that does not lower `batch.left` is normal. After three in a row, or a second `wait_and_retry` in a row, raise `deadline_secs` under `[budget.hunt]` in `policy.toml` |
