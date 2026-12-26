@@ -455,6 +455,57 @@ fn link_offset_pages_an_index_and_follows_nothing() {
     s.finish();
 }
 
+/// A sealed link record holds a host and its flag only, so a host is listed once, the window and
+/// its offsets count hosts, and `links_total` still counts links.
+#[test]
+fn sealed_mode_lists_each_link_host_once_and_pages_by_host() {
+    let idx = host(1);
+    let others: Vec<String> = (1000..1100).map(host).collect();
+    // 150 links to the page itself, one to each other host, then the first other host again.
+    let mut body: String = (0..150)
+        .map(|i| format!("<a href=\"/p{i}\">x</a>"))
+        .collect();
+    for h in others.iter().chain(others.first()) {
+        body.push_str(&format!("<a href=\"http://{h}/\">y</a>"));
+    }
+    let html = page(&body);
+    let fake = Fake::start(routes(move |_, _| http_ok("text/html", &html)));
+    let (mut s, _d) = start("idx-sealed", &policy(&[&idx], ""), &fake);
+    let url = format!("http://{idx}/");
+    let mut listed = |args: Value| -> (Vec<String>, Value, Value) {
+        let r = s.fetch(args);
+        let e = &r["results"][0];
+        let hosts = e["links"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|l| l["host"].as_str().unwrap().to_owned())
+            .collect();
+        (
+            hosts,
+            e["links_total"].clone(),
+            e["links_next_offset"].clone(),
+        )
+    };
+
+    let (hosts, total, next) = listed(json!({ "url": url, "output": "sealed" }));
+    assert_eq!((total, next), (json!(251), json!(100)));
+    assert_eq!(hosts.len(), 100);
+    assert_eq!(hosts[0], idx);
+    assert_eq!(hosts[1..], others[..99]);
+
+    let (hosts, _, next) = listed(json!({ "url": url, "output": "sealed", "link_offset": 100 }));
+    assert_eq!(hosts, others[99..]);
+    assert_eq!(next, Value::Null);
+
+    // Text mode still lists every link, so its first 100 are all to the page itself.
+    let (hosts, total, _) = listed(json!({ "url": url }));
+    assert_eq!(total, json!(251));
+    assert_eq!(hosts.len(), 100);
+    assert!(hosts.iter().all(|h| *h == idx));
+    s.finish();
+}
+
 /// A bad `link_offset` is the typed `invalid_arguments` error and dials nothing.
 #[test]
 fn a_bad_link_offset_is_refused_before_any_dial() {

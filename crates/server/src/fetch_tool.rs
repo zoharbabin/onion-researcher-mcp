@@ -43,6 +43,7 @@
 //! its own block with the nonce of the call, see [`framed`]), in the checked values of `extract`,
 //! and in the fields of the evidence record, and none of it in sealed mode.
 
+use std::collections::HashSet;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::time::{Duration, Instant};
@@ -1042,9 +1043,17 @@ impl FetchTool {
                         if shown.links_capped {
                             entry.set("links_total_capped", json!(true));
                         }
-                        let (window, next) = link_window(shown.links.len(), a.link_offset);
+                        // Sealed mode shows host and allowed only, both fixed by the host, so a
+                        // host is listed once. The window counts the listed records.
+                        let mut hosts = HashSet::new();
+                        let listed: Vec<_> = shown
+                            .links
+                            .iter()
+                            .filter(|l| a.mode != OutputMode::Sealed || hosts.insert(&l.host))
+                            .collect();
+                        let (window, next) = link_window(listed.len(), a.link_offset);
                         entry.set("links_next_offset", json!(next));
-                        let links: Vec<Value> = shown.links[window]
+                        let links: Vec<Value> = listed[window]
                             .iter()
                             .map(|l| {
                                 let mut m = Map::new();

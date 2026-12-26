@@ -21,6 +21,7 @@ What this tool cannot do. One sentence per limit. Numbers are in [measurements](
 - `onion_fetch` reads one URL per call and never follows a link.
 - In `strict` mode nothing outside `policy.toml` can be fetched.
 - Links come 100 at a time (`link_offset`, `links_next_offset`), and each window is a new fetch that costs budget.
+- A `sealed` fetch lists each host once, so its offsets count hosts.
 - A page can change between two link windows, so compare `content_sha256` and start again at `link_offset` 0 when it differs.
 - `if_changed_from` on an unchanged page returns no links, so do not use it while you page links.
 - Only the first 100000 anchors of a page are read, clearnet ones included, and with `links_total_capped: true` the rest cannot be read.
