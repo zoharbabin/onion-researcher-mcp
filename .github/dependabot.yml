@@ -1,20 +1,40 @@
 version: 2
+# One maintainer, so few PRs: updates are grouped and new releases wait a week. The wait does not
+# apply to security updates.
 updates:
   - package-ecosystem: cargo
-    directory: /
+    directories:
+      - /
+      - /fuzz
     schedule:
       interval: weekly
-  - package-ecosystem: cargo
-    directory: /fuzz
-    schedule:
-      interval: weekly
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: "chore(server)"
+    groups:
+      # One PR for a dependency, across both lock files.
+      cargo:
+        patterns: ["*"]
+        group-by: dependency-name
   - package-ecosystem: docker
     directories:
       - /docker/mcp
       - /docker/arti
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: "chore(docker)"
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: "chore(ci)"
+    groups:
+      actions:
+        patterns: ["*"]

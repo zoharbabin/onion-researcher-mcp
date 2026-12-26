@@ -76,7 +76,7 @@ Design changes need the owner first. Open an issue.
 | Commit | `type(scope): subject`. Types: `feat`, `fix`, `chore`, `docs`, `refactor`, `test`, `ci`. Scope: `core`, `net`, `server`, `docker`, `ci`, `plans`. |
 | Size | One logical change. Under 600 changed lines when you can. |
 | PR | Fill in the template. Answer every review and bot comment. |
-| Merge | Only with the maintainer's approval |
+| Merge | Only the maintainer merges. Squash only, after CI passes and every comment is resolved. |
 
 ## Writing
 
