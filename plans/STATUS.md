@@ -37,13 +37,13 @@ For maintainers and their coding agents. Outside contributors skip this file, se
 
 ## rmcp notes
 
-Read from the `rmcp` source in `~/.cargo/registry/src` (3.12.1, then the diff to 3.16.0) and exercised by the stdio tests in `crates/server/tests`.
+Read from the `rmcp` source in `~/.cargo/registry/src` (3.12.1, then the diffs to 3.16.0 and 3.17.0) and exercised by the stdio tests in `crates/server/tests`.
 
 | Item | Finding |
 |---|---|
-| Crate | `rmcp` 3.16.0, released 2026-12-17, Apache-2.0. Owners jamadeo, alexhancock, DaleSeo. Repository `modelcontextprotocol/rust-sdk`. Read from the crates.io API. |
+| Crate | `rmcp` 3.17.0, released 2026-12-22, Apache-2.0. Owners jamadeo, alexhancock, DaleSeo. Repository `modelcontextprotocol/rust-sdk`. Read from the crates.io API. |
 | Features used | `server`, `transport-io`. Not used: `macros`, `client`, `elicitation`, `auth*`, `reqwest*`, `transport-streamable-http-*`, `chrono`, `base64`. |
-| Dependency tree | 3.16.0 adds no crate to `Cargo.lock`. `sha2` is now optional in `rmcp` and off, and `const-oid` left the tree. `make deny` passes. `tracing` is a dependency, but the server installs no subscriber, so it prints nothing. |
+| Dependency tree | 3.17.0 changes only `src/transport/auth.rs`, behind the `auth` feature, which is off. 3.16.0 adds no crate to `Cargo.lock`. `sha2` is now optional in `rmcp` and off, and `const-oid` left the tree. `make deny` passes. `tracing` is a dependency, but the server installs no subscriber, so it prints nothing. |
 | stdio setup | Implement `rmcp::ServerHandler`, then `handler.serve(rmcp::transport::stdio()).await` (trait `rmcp::ServiceExt`) and `running.waiting().await`. `stdio()` is tokio stdin and stdout. It needs the runtime feature `io-std`, which `transport-io` turns on. Stdin EOF ends `waiting()` and the process exits 0. `stdio_pipes()` exists (Linux FIFO fast path, uses `libc`). Not used. |
 | Tool registration | No macros. `ServerHandler::list_tools` returns `ListToolsResult::with_all_items(Vec<Tool>)`, and `call_tool` matches the name. `Tool` is `#[non_exhaustive]`: build it with `Tool::new(name, description, Arc<JsonObject>)`. The tool list is a compiled-in `Vec`. Nothing registers tools at run time. |
 | Annotations | `ToolAnnotations::new().read_only(b).destructive(b).idempotent(b).open_world(b)`. Wire names are `readOnlyHint`, `destructiveHint`, `idempotentHint`, `openWorldHint`. Unset defaults per the type docs: destructive true, idempotent false, open world true. So set all four. |
