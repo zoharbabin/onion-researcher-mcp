@@ -383,7 +383,7 @@ fn onion_fetch() -> Tool {
             "url": { "type": "string", "maxLength": 512, "description": "The page to read, as a full URL with a scheme: http://<address>.onion/ or https://<address>.onion/. A bare address is refused (invalid_url). http is port 80, https 443. Other ports only when policy.toml names them." },
             "max_length": { "type": "integer", "minimum": 1, "maximum": MAX_MAX_LENGTH, "default": DEFAULT_MAX_LENGTH, "description": "Bytes of text to return, as a whole number. Counts the redacted text, not the bytes the page served." },
             "offset": { "type": "integer", "minimum": 0, "maximum": MAX_OFFSET, "default": 0, "description": "Byte offset into the text, for paging. Use next_offset of the last result." },
-            "link_offset": { "type": "integer", "minimum": 0, "maximum": MAX_LINK_OFFSET, "default": 0, "description": "First link to list, 100 per call. Pass the last links_next_offset." },
+            "link_offset": { "type": "integer", "minimum": 0, "maximum": MAX_LINK_OFFSET, "default": 0, "description": "First link, 100 a call: pass links_next_offset. Sealed counts hosts." },
             "query": { "type": "string", "maxLength": 120, "description": "Return passages around matches instead of a plain slice. At most 120 characters and 256 bytes. Searched in the page text on this host and sent nowhere." },
             "new_circuit": { "type": "boolean", "default": false, "description": "true uses new Tor circuits for this host." },
             "output": { "type": "string", "enum": ["text", "sealed"], "default": "text", "description": "text returns page text, title and links as UNTRUSTED_CONTENT blocks. sealed returns typed fields only." },
@@ -2216,8 +2216,8 @@ mod tests {
     /// the hunt and report texts. The audit of that change restored three safety sentences and dropped
     /// the list of report error codes: 47,570. `view_json`, the JSON report under a key that is sent
     /// after `trust`, gives 47,576. `batch.left` counts the sources not yet answered: 47,579. The hunt description says that a call has a
-    /// deadline: 47,591. Ahmia on by default in the search text gives 47,588, and the `refused` engine outcome 47,598. A task that changes the list changes this number in the same commit.
-    const MEASURED_TOOL_LIST_BYTES: usize = 47_598;
+    /// deadline: 47,591. Ahmia on by default in the search text gives 47,588, and the `refused` engine outcome 47,598. Sealed link lists, one entry a host, give 47,600. A task that changes the list changes this number in the same commit.
+    const MEASURED_TOOL_LIST_BYTES: usize = 47_600;
 
     #[test]
     fn the_tool_list_fits_its_byte_budget() {
