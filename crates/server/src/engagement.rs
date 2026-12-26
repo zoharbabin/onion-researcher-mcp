@@ -29,6 +29,11 @@ use serde_json::{Value, json};
 use crate::catalogs::{ReadFail, read_capped};
 use crate::hex::random_array;
 use crate::monitor_tool::key_file_from_env;
+
+/// `onion_status` warns when less than this is left of the window, so the operator can renew
+/// before hunts and monitors stop.
+const EXPIRES_SOON_SECS: u64 = 14 * 86_400;
+const WARN_EXPIRES_SOON: &str = "engagement_expires_soon";
 use crate::session_scope::SessionKeys;
 use crate::state_store::load_root_key;
 
@@ -168,7 +173,8 @@ impl EngagementState {
     /// `subjects` lists at most [`MAX_LIST`] subjects as `{id, kind, modes, origin}`, the file's
     /// first and then the declared ones, so a caller that used a wrong id can read the right one.
     /// The id is the opaque one. `subjects_not_listed` counts the rest. `declared_left` is how
-    /// many more subjects a declare could add now. `warnings` holds fixed codes about the ids.
+    /// many more subjects a declare could add now. `warnings` holds fixed codes about the ids and
+    /// the end of the window.
     pub fn status_json_with(&self, now: u64, declared: &DeclaredView) -> Value {
         let Some(e) = self.engagement() else {
             let (state, error) = match self {
@@ -190,8 +196,14 @@ impl EngagementState {
                 "warnings": [],
             });
         };
+        let mut warnings = e.id_warnings();
         let (validity, expires_in) = match e.check(now) {
-            Validity::Active { expires_in_secs } => ("active", json!(expires_in_secs)),
+            Validity::Active { expires_in_secs } => {
+                if expires_in_secs < EXPIRES_SOON_SECS {
+                    warnings.push(WARN_EXPIRES_SOON);
+                }
+                ("active", json!(expires_in_secs))
+            }
             Validity::NotStarted { .. } => ("not_started", Value::Null),
             Validity::Expired { .. } => ("expired", Value::Null),
         };
@@ -208,7 +220,7 @@ impl EngagementState {
             "subjects": subjects,
             "subjects_not_listed": not_listed,
             "declared_left": declared.left.unwrap_or_else(|| fresh_room(e)),
-            "warnings": e.id_warnings(),
+            "warnings": warnings,
         })
     }
 }
@@ -360,6 +372,32 @@ names = ["Example Corp"]
         let s = EngagementState::load(&d);
         assert_eq!(s.status_json(1_000)["validity"], "not_started");
         assert_eq!(s.status_json(2_000_000_000)["validity"], "expired");
+        let _ = std::fs::remove_dir_all(d);
+    }
+
+    #[test]
+    fn an_engagement_near_its_end_is_warned_and_no_other() {
+        let d = dir_with("soon", Some(GOOD.as_bytes()));
+        let s = EngagementState::load(&d);
+        // 2027-04-01T00:00:00Z, the `expires` of the file.
+        let end: u64 = 1_806_537_600;
+        for (now, validity, warned) in [
+            (end - EXPIRES_SOON_SECS - 1, "active", false),
+            (end - EXPIRES_SOON_SECS, "active", false),
+            (end - EXPIRES_SOON_SECS + 1, "active", true),
+            (end - 1, "active", true),
+            (end, "expired", false),
+            (1_000, "not_started", false),
+        ] {
+            let v = s.status_json(now);
+            assert_eq!(v["validity"], validity, "{now}");
+            let listed = v["warnings"].as_array().unwrap();
+            assert_eq!(
+                listed.contains(&json!(WARN_EXPIRES_SOON)),
+                warned,
+                "{now}: {listed:?}"
+            );
+        }
         let _ = std::fs::remove_dir_all(d);
     }
 

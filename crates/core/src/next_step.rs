@@ -318,6 +318,18 @@ pub fn reason_detail(reason: &str) -> Option<&'static str> {
         "intent_not_allowed" => {
             "This intent does not belong to the mode. Leave intent out: it defaults to the one intent of the mode."
         }
+        "no_engagement" => {
+            "There is no engagement.toml. Ask the operator to add it to the config folder, then start a new session."
+        }
+        "engagement_invalid" => {
+            "engagement.toml did not load. Ask the operator to fix it (see engagement.error in onion_status), then start a new session."
+        }
+        "engagement_not_started" => {
+            "The engagement has not started. Ask the operator to check starts in engagement.toml. An edit needs a new session."
+        }
+        "engagement_expired" => {
+            "The engagement has expired. Ask the operator to set a later expires in engagement.toml, then start a new session."
+        }
         "unknown_engagement" => "Use engagement.id from onion_status.",
         "unknown_subject" => {
             "No subject has this id. Use an id from onion_status engagement.subjects. If none fits the task, report that."
@@ -786,6 +798,10 @@ mod tests {
             "denylist_untrusted",
             "approval_declined",
             "term_shape_not_allowed",
+            "no_engagement",
+            "engagement_invalid",
+            "engagement_not_started",
+            "engagement_expired",
         ] {
             let d = reason_detail(r).unwrap();
             assert!(d.is_ascii() && d.len() <= 200 && !d.contains(" - "), "{r}");

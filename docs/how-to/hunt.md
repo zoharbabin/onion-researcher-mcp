@@ -14,7 +14,7 @@ You need all three:
 
 | Need | Without it |
 |---|---|
-| An active `engagement.toml` | `no_engagement`, `engagement_not_started`, `engagement_expired` |
+| An active `engagement.toml` ([renew](../reference/engagement.md#renew-an-engagement) when it ends) | `no_engagement`, `engagement_not_started`, `engagement_expired` |
 | [Catalogs](search.md#2-add-a-catalog) with the right category | Warning `no_sources` |
 | Those catalog hosts allowed in [`policy.toml`](allow-hosts.md) | `could_not_look` |
 
