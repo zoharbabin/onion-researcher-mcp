@@ -56,11 +56,15 @@ members=$(docker network inspect "$(net_name tor-int)" --format '{{range .Contai
 # The probe is a one-off `run --rm` container and is gone by now: only the services are left.
 [ "$members" = "arti net " ] && pass "tor-int holds only arti and net" || bad "tor-int members: '$members'"
 
-# The server's own route check.
-if dc run --rm -T --no-deps mcp selftest --route-only 2>&1 | grep -q '^route check: ok'; then
+# The server's own route check. The output is printed on failure: a route and a container that did
+# not start look the same without it.
+route=$(dc run --rm -T --no-deps mcp selftest --route-only 2>&1)
+rc=$?
+if printf '%s\n' "$route" | grep -q '^route check: ok'; then
   pass "mcp route check: no route off the local subnet"
 else
-  bad "mcp route check: no route off the local subnet"
+  bad "mcp route check: no route off the local subnet (exit $rc)"
+  printf '%s\n' "$route" | tail -n 20 | sed 's/^/  | /'
 fi
 
 if [ "${ONION_LIVE:-}" = "1" ]; then
