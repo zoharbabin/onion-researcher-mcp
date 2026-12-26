@@ -1,6 +1,6 @@
 {
   "name": "onion-researcher",
-  "version": "0.17.1",
+  "version": "0.17.2",
   "description": "Search, read, verify and monitor public .onion pages through Arti, with prompt-injection guards and an audit trail. Runs only in Docker.",
   "homepage": "https://github.com/zoharbabin/onion-researcher-mcp",
   "repository": "https://github.com/zoharbabin/onion-researcher-mcp",
