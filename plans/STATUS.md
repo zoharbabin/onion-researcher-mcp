@@ -33,6 +33,7 @@ For maintainers and their coding agents. Outside contributors skip this file, se
 | Policy gates | `scripts/check-*`, run by `make verify` and CI |
 | Control matrix | `compliance/controls.toml`, shown in `docs/compliance/control-matrix.md` |
 | Plugin and analyst agent | `.claude-plugin/`, `agents/onion-analyst.md` |
+| Website | `landing/`, published by `.github/workflows/pages.yml`. Its examples are dated real tool output and its numbers come from `docs/measurements.md`: change both together. |
 | What each feature does | `docs/`. Measured numbers: `docs/measurements.md`. Limits: `docs/limits.md`. |
 
 ## rmcp notes

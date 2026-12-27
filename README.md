@@ -2,6 +2,8 @@
 
 # Onion Researcher MCP
 
+[Website](https://zoharbabin.com/onion-researcher-mcp/) · [Get started](docs/get-started.md) · [Docs](docs/README.md) · Sister project: [web-researcher-mcp](https://github.com/zoharbabin/web-researcher-mcp)
+
 An MCP server that lets an AI assistant search, read, check and watch public `.onion` pages. It runs only in Docker and reaches the network only through [Arti](https://gitlab.torproject.org/tpo/core/arti), the Tor Project's Tor client in Rust.
 
 **Why.** Dark web pages are hostile input. This server assumes a page will try to take over your model. So the limits sit in server code and container settings, not in the prompt:
@@ -13,7 +15,7 @@ An MCP server that lets an AI assistant search, read, check and watch public `.o
 | A request leaves outside Tor | The server container has no network at all |
 | Nobody knows what was done | A hash-chained audit trail and a report built by code. The trail is kept only if [saving is on](docs/reference/audit-and-reports.md#save-the-audit-trail-to-a-file) or your client keeps it. |
 
-**Pre-release. No outside security review yet.** What was verified: [release notes](docs/releases/) and the "Not checked yet" list in [`plans/STATUS.md`](plans/STATUS.md). For the clearnet, use the sibling [`web-researcher-mcp`](https://github.com/zoharbabin/web-researcher-mcp).
+**Pre-release. No outside security review yet.** What was verified: [release notes](docs/releases/) and the "Not checked yet" list in [`plans/STATUS.md`](plans/STATUS.md).
 
 ## How it works
 
@@ -90,6 +92,10 @@ Every tool is read-only: it writes no file. No tool is idempotent: each call wri
 | Change the code | [Contributing](CONTRIBUTING.md) |
 
 All pages: [docs index](docs/README.md).
+
+## Sister project
+
+[**web-researcher-mcp**](https://github.com/zoharbabin/web-researcher-mcp) ([website](https://zoharbabin.com/web-researcher-mcp/)) is the clearnet side: web and primary sources, full pages and citation checks. This project reads onion pages only. To check an onion claim with both, follow [check claims outside the container](docs/outside-verification.md).
 
 ## Lawful use
 
