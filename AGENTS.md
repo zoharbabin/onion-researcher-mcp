@@ -45,6 +45,7 @@ compose.yaml                    # services, networks, limits
 docker/arti/                    # Arti image: Dockerfile, arti.toml
 docker/extra-ca/                # optional local CA for builds behind a TLS-intercepting proxy (certs are gitignored)
 docker/mcp/                     # server image: static musl binary on scratch
+landing/                        # the project website, published by .github/workflows/pages.yml
 crates/core/                    # pure logic. No I/O, no network, no clock.
 crates/net/                     # SOCKS5 client, HTTP over it, engine adapters
 crates/server/                  # the binary: `mcp`, `watch`, `net-serve`, `audit-verify`. Cross-crate Rust tests in its tests/. `harness/` holds the test-only `mcp-harness` twin.

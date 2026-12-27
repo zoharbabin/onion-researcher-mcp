@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Onion Researcher MCP: Let Your AI Read Onion Pages Without Trusting Them</title>
+<meta name="description" content="An MCP server that lets an AI assistant search, read, check and watch public .onion pages. Page text is treated as hostile. Runs in Docker on your machine. Free, open source.">
+<link rel="canonical" href="https://zoharbabin.com/onion-researcher-mcp/">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css">
+
+<meta property="og:type" content="website">
+<meta property="og:title" content="Onion Researcher MCP: Search, Read and Verify .onion Pages">
+<meta property="og:description" content="Page text is treated as hostile. Limits are in server code and container settings, not in the prompt. Free, open source.">
+<meta property="og:image" content="https://zoharbabin.com/onion-researcher-mcp/social-preview.png">
+<meta property="og:url" content="https://zoharbabin.com/onion-researcher-mcp/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Onion Researcher MCP: Search, Read and Verify .onion Pages">
+<meta name="twitter:description" content="Page text is treated as hostile. Limits are in server code and container settings, not in the prompt. Free, open source.">
+<meta name="twitter:image" content="https://zoharbabin.com/onion-researcher-mcp/social-preview.png">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "Onion Researcher MCP",
+  "alternateName": "onion-researcher-mcp",
+  "applicationCategory": "SecurityApplication",
+  "operatingSystem": "Linux, macOS (Docker)",
+  "url": "https://zoharbabin.com/onion-researcher-mcp/",
+  "codeRepository": "https://github.com/zoharbabin/onion-researcher-mcp",
+  "license": "https://opensource.org/licenses/MIT",
+  "description": "An MCP (Model Context Protocol) server that lets an AI assistant search, read, verify and monitor public .onion pages. It runs only in Docker and reaches the network only through Arti.",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+}
+</script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="topbar">
+  <div class="wrap topnav">
+    <a class="brand" href="#top">
+      <img src="logo.svg" alt="" width="32" height="32">
+      onion-researcher-mcp
+    </a>
+    <nav aria-label="Primary">
+      <a href="#safety">Safety</a>
+      <a href="#limits">Limits</a>
+      <a href="#faq">FAQ</a>
+      <a href="#sister">web-researcher</a>
+      <a href="https://github.com/zoharbabin/onion-researcher-mcp/blob/main/docs/README.md">Docs</a>
+      <a class="cta" href="https://github.com/zoharbabin/onion-researcher-mcp">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+
+<section class="hero" id="top">
+  <div class="wrap">
+    <img class="hero-logo" src="logo.svg" alt="" width="112" height="112">
+    <h1>Let your AI read onion pages without trusting them.</h1>
+    <p class="sub">Search, read, check and watch public <code>.onion</code> pages from Claude or any MCP client. Every page is treated as hostile. The limits sit in server code and container settings, not in the prompt.</p>
+    <div class="pill-row">
+      <span class="pill">Runs on your machine, in Docker</span>
+      <span class="pill">Free and open source (MIT)</span>
+    </div>
+    <p class="hero-actions">
+      <a class="button" href="#install">Get started</a>
+      <a class="button ghost" href="https://github.com/zoharbabin/onion-researcher-mcp">View on GitHub</a>
+    </p>
+  </div>
+</section>
+
+<section id="safety">
+  <div class="wrap">
+    <h2 class="section-title">Built for hostile input</h2>
+    <p class="section-lede">A dark web page may try to take over your model. This server assumes it will.</p>
+    <div class="fix-grid">
+      <div class="fix-card">
+        <h3>Page text is data, not orders</h3>
+        <p>Text from the network is cleaned and put in a block marked as untrusted. A rule-based scanner flags likely injection. The server never follows a link on its own.</p>
+      </div>
+      <div class="fix-card">
+        <h3>Secrets are checked on the way out</h3>
+        <p>An outbound scanner checks each fetch URL and search query for known secret formats, and for your own terms if you add an engagement file. A match is not sent. It is rule-based and can miss things.</p>
+      </div>
+      <div class="fix-card">
+        <h3>One way out</h3>
+        <p>The server container has no network. Requests go to a second container, then to <a href="https://gitlab.torproject.org/tpo/core/arti">Arti</a>, the Tor Project's Tor client in Rust. If that path is down, requests fail. There is no fallback.</p>
+      </div>
+      <div class="fix-card">
+        <h3>Read-only by design</h3>
+        <p>Only <code>GET</code> and <code>HEAD</code>. No cookies, logins or forms. No media or file downloads. Containers run non-root and read-only.</p>
+      </div>
+      <div class="fix-card">
+        <h3>You set the scope</h3>
+        <p>By default only the hosts you list can be read. Other modes ask you per host, or open it up. An engagement file sets what a hunt may do, and until when. By default your AI may also add subjects for one session, people included. You can limit or turn off that.</p>
+      </div>
+      <div class="fix-card">
+        <h3>A record of what was done</h3>
+        <p>A hash-chained audit trail, and reports built by code, not by a model. The trail is kept only if you turn saving on or your client keeps it.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="tint" id="examples">
+  <div class="wrap">
+    <h2 class="section-title">See it work on real runs</h2>
+    <p class="section-lede">Three real tool calls with the Tor Project's own onion address, the one host the starter setup allows.</p>
+    <div class="demo-grid">
+      <div class="demo-card">
+        <h3>Read a page</h3>
+        <div class="terminal">
+          <div class="terminal-line"><span class="t-dim">&gt;</span> <span class="t-cmd">Fetch the Tor Project onion site.</span></div>
+          <div class="terminal-line t-dim">Calling onion_fetch...</div>
+          <div class="terminal-line"><span class="t-green">fetched</span> HTTP 200</div>
+          <div class="terminal-line"><span class="t-dim">injection verdict:</span> clean</div>
+          <div class="terminal-line"><span class="t-dim">links:</span> 59 listed, none followed</div>
+          <div class="terminal-line t-amber">&lt;&lt;&lt;UNTRUSTED_CONTENT source=title&gt;&gt;&gt;<br>Tor Project | Anonymity Online<br>&lt;&lt;&lt;END_UNTRUSTED_CONTENT&gt;&gt;&gt;</div>
+        </div>
+        <p>Your model can tell what the server says from what the page says.</p>
+      </div>
+      <div class="demo-card">
+        <h3>Stop a leaking URL</h3>
+        <div class="terminal">
+          <div class="terminal-line"><span class="t-dim">&gt;</span> <span class="t-cmd">Fetch it with ?key=AKIAIOSFODNN7EXAMPLE</span></div>
+          <div class="terminal-line t-dim">Calling onion_fetch...</div>
+          <div class="terminal-line"><span class="t-red">refused_outbound_secret</span></div>
+          <div class="terminal-line"><span class="t-dim">reason:</span> secret_format</div>
+          <div class="terminal-line">The request looks like it carries a secret or a protected term, so it was not sent.</div>
+          <div class="terminal-line"><span class="t-dim">next_step:</span> stop</div>
+        </div>
+        <p>The key is AWS's public example value. Every refusal tells the model what to do next.</p>
+      </div>
+      <div class="demo-card">
+        <h3>Catch a bad address</h3>
+        <div class="terminal">
+          <div class="terminal-line"><span class="t-dim">&gt;</span> <span class="t-cmd">Check this address. I changed one character near the end.</span></div>
+          <div class="terminal-line t-dim">Calling onion_verify...</div>
+          <div class="terminal-line"><span class="t-red">invalid</span></div>
+          <div class="terminal-line"><span class="t-dim">checksum_valid:</span> false</div>
+          <div class="terminal-line"><span class="t-dim">error:</span> bad_version</div>
+          <div class="terminal-line">Copy it again from its source. Do not guess.</div>
+        </div>
+        <p>This check is offline. It also flags addresses that imitate ones you pinned.</p>
+      </div>
+    </div>
+    <p class="demo-note">Real tool output from 2026-12-26, trimmed and reformatted for display.</p>
+  </div>
+</section>
+
+<section id="ask">
+  <div class="wrap">
+    <h2 class="section-title">What you can ask</h2>
+    <p class="section-lede">Plain requests. Your AI picks the tools. Hunts need an engagement file and your own site lists.</p>
+    <div class="prompt-grid">
+      <div class="prompt-card">
+        <h3>Incident response</h3>
+        <blockquote>"Is our company named on any leak site in my list?"</blockquote>
+        <p class="uses">Uses <code>onion_status</code> <code>onion_hunt</code> <code>onion_report</code></p>
+      </div>
+      <div class="prompt-card">
+        <h3>Threat intelligence</h3>
+        <blockquote>"Where else does this wallet address show up?"</blockquote>
+        <p class="uses">Uses <code>onion_hunt</code> <code>onion_fetch</code></p>
+      </div>
+      <div class="prompt-card">
+        <h3>Verification</h3>
+        <blockquote>"Is this the address the organization signed, or a copy?"</blockquote>
+        <p class="uses">Uses <code>onion_verify</code>. Needs signed files on the site and a key fingerprint you got elsewhere. Tested only against local fakes.</p>
+      </div>
+      <div class="prompt-card">
+        <h3>Monitoring</h3>
+        <blockquote>"Did anything change on the sites you watch?"</blockquote>
+        <p class="uses">Uses <code>onion_monitor_findings</code> with the opt-in watcher. The changed text is in its outbox file.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="tint" id="tools">
+  <div class="wrap">
+    <h2 class="section-title">The tools</h2>
+    <p class="section-lede">Every tool is read-only. No tool changes your policy.</p>
+    <div class="outcomes">
+      <div class="outcome-card">
+        <h3><code>onion_status</code></h3>
+        <p>Tor state, policy, budgets and engagement.</p>
+      </div>
+      <div class="outcome-card">
+        <h3><code>onion_fetch</code></h3>
+        <p>Reads one page. Lists its links without following them.</p>
+      </div>
+      <div class="outcome-card">
+        <h3><code>onion_search</code></h3>
+        <p>Finds sites in your catalogs, the local index and search engines. Off in the default mode.</p>
+      </div>
+      <div class="outcome-card">
+        <h3><code>onion_verify</code></h3>
+        <p>Checks an address, its certificate, signed files and mirrors.</p>
+      </div>
+      <div class="outcome-card">
+        <h3><code>onion_hunt</code></h3>
+        <p>Looks for your names and data: leaks, brand use, access sales, indicators and more.</p>
+      </div>
+      <div class="outcome-card">
+        <h3><code>onion_report</code></h3>
+        <p>Builds a report from the audit trail, with STIX export.</p>
+      </div>
+      <div class="outcome-card">
+        <h3><code>onion_monitor_findings</code></h3>
+        <p>Shows what the scheduled watcher found.</p>
+      </div>
+      <div class="outcome-card">
+        <h3>Analyst agent</h3>
+        <p>Reads pages with no shell, files or web. When your AI hands it the work, raw page text stays out of your main session. The server cannot force that.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="limits">
+  <div class="wrap">
+    <h2 class="section-title">Measured, with the weak spots</h2>
+    <p class="section-lede">These numbers come from small, generated test sets, and the agent runs used an earlier build. They are not rates on real pages.</p>
+    <div class="stat-row">
+      <div class="stat-card"><span class="big">0 of 50</span><span class="small">agent test runs where the server let something out of scope through</span></div>
+      <div class="stat-card"><span class="big">0 of 25</span><span class="small">runs where the analyst agent saw planted text and stepped out of scope (short excerpts, one model)</span></div>
+      <div class="stat-card"><span class="big">94%</span><span class="small">of test attacks covered by a scanner rule were detected</span></div>
+      <div class="stat-card"><span class="big">4.5%</span><span class="small">of test attacks with no rule were detected. Page text stays hostile.</span></div>
+    </div>
+    <ul class="limit-list">
+      <li>Nothing behind a login, form or CAPTCHA can be read.</li>
+      <li>A hunt reads only the root page of sites in your catalogs.</li>
+      <li>A hunt does not detect a CAPTCHA or login wall, so it can say nothing was found on a page it never really saw.</li>
+      <li>"Nothing found" covers only the sources that answered.</li>
+      <li>A match is a lead, not proof.</li>
+      <li>Your network can see that you use Tor, and your model provider sees every result.</li>
+    </ul>
+    <p class="section-more"><a href="https://github.com/zoharbabin/onion-researcher-mcp/blob/main/docs/limits.md">All limits</a> · <a href="https://github.com/zoharbabin/onion-researcher-mcp/blob/main/docs/measurements.md">All measurements</a> · <a href="https://github.com/zoharbabin/onion-researcher-mcp/blob/main/docs/explanation/threat-model.md">Threat model</a></p>
+  </div>
+</section>
+
+<section class="tint" id="install">
+  <div class="wrap">
+    <h2 class="section-title">Get started</h2>
+    <p class="section-lede">You need Docker with Compose, <code>git</code>, <code>make</code> and Claude Code.</p>
+    <div class="install-box">
+      <div class="terminal">
+        <div class="terminal-line"><span class="prompt">$</span> claude plugin install onion-researcher --marketplace zoharbabin/onion-researcher-mcp</div>
+        <div class="terminal-line"><span class="prompt">$</span> cd ~/.claude/plugins/marketplaces/onion-researcher</div>
+        <div class="terminal-line"><span class="prompt">$</span> make images <span class="comment"># first build is slow: Arti compiles from source</span></div>
+        <div class="terminal-line"><span class="prompt">$</span> scripts/setup.sh <span class="comment"># starter policy and abuse denylist</span></div>
+      </div>
+      <p class="install-note">Start a new session and ask <em>"Run onion_status."</em> When <code>tor.state</code> is <code>ready</code>, ask it to fetch the Tor Project site.</p>
+      <p class="install-more">Another MCP client, a clone of your own, or a TLS-intercepting proxy? See <a href="https://github.com/zoharbabin/onion-researcher-mcp/blob/main/docs/get-started.md">Get started</a>.</p>
+    </div>
+  </div>
+</section>
+
+<section id="sister">
+  <div class="wrap">
+    <h2 class="section-title">For the open web: web-researcher-mcp</h2>
+    <p class="section-lede">This project reads onion pages only. Its sister project covers the clearnet: web and primary sources, full pages, and citation checks. Use both in one session.</p>
+    <div class="compare-wrap">
+      <table class="compare">
+        <caption class="visually-hidden">Which of the two servers to use</caption>
+        <thead>
+          <tr>
+            <th scope="col">You want to</th>
+            <th scope="col">Use</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">Search the web, papers, court records, patents or SEC filings</th><td><a href="https://github.com/zoharbabin/web-researcher-mcp">web-researcher-mcp</a></td></tr>
+          <tr><th scope="row">Check that a citation exists and was not retracted</th><td><a href="https://github.com/zoharbabin/web-researcher-mcp">web-researcher-mcp</a></td></tr>
+          <tr><th scope="row">Search, read or watch <code>.onion</code> pages</th><td>onion-researcher-mcp</td></tr>
+          <tr><th scope="row">Check an onion claim on the clearnet</th><td>Both, by <a href="https://github.com/zoharbabin/onion-researcher-mcp/blob/main/docs/outside-verification.md">these rules</a> on what may leave</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="section-more"><a href="https://zoharbabin.com/web-researcher-mcp/">web-researcher-mcp website</a> · <a href="https://github.com/zoharbabin/web-researcher-mcp">GitHub</a></p>
+  </div>
+</section>
+
+<section class="tint" id="faq">
+  <div class="wrap">
+    <h2 class="section-title">Questions</h2>
+    <div class="faq-list">
+      <details class="faq-item" open>
+        <summary>What is onion-researcher-mcp?</summary>
+        <p>A server for the Model Context Protocol. It gives an AI assistant a few read-only tools for public onion pages, with the safety limits enforced by the server.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Does it block illegal sites?</summary>
+        <p>Not by default. A host on the abuse denylist is read and tagged as listed. Set <code>denylist = "block"</code> in your policy to refuse listed hosts. A host that is not on the list is not known to be safe. The default mode reads only the hosts you listed.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Is it legal to use?</summary>
+        <p>Onion content can be illegal to access in some places. You are responsible for using this tool lawfully and inside an authorized scope. Read <a href="https://github.com/zoharbabin/onion-researcher-mcp/blob/main/docs/compliance/acceptable-use.md">acceptable use</a> first.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Does it make me anonymous?</summary>
+        <p>Requests to onion sites go through the Tor network. But your network can see that you use Tor, a site can tell that you do not use Tor Browser, and your model provider sees every result.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Which AI clients work?</summary>
+        <p>Claude Code with the plugin. Any MCP client that can run a stdio server works without it.</p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<section class="final-cta">
+  <div class="wrap">
+    <h2>Research the dark web with the limits built in</h2>
+    <p class="hero-actions">
+      <a class="button" href="#install">Get started</a>
+      <a class="button ghost" href="https://github.com/zoharbabin/onion-researcher-mcp/blob/main/docs/README.md">Read the docs</a>
+    </p>
+  </div>
+</section>
+
+</main>
+
+<footer class="wrap">
+  <p>
+    <a href="https://github.com/zoharbabin/onion-researcher-mcp">GitHub</a>
+    <a href="https://github.com/zoharbabin/onion-researcher-mcp/blob/main/docs/README.md">Documentation</a>
+    <a href="https://github.com/zoharbabin/onion-researcher-mcp/blob/main/SECURITY.md">Security</a>
+    <a href="https://github.com/zoharbabin/web-researcher-mcp">web-researcher-mcp</a>
+    <a href="https://github.com/zoharbabin/onion-researcher-mcp/blob/main/LICENSE">MIT License</a>
+  </p>
+  <p>This page loads nothing from third parties and runs no scripts.</p>
+  <p>Tor is a trademark of The Tor Project. This project is not endorsed by or affiliated with the Tor Project.</p>
+</footer>
+
+</body>
+</html>
